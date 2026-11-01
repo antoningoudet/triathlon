@@ -43,7 +43,7 @@ html,body{background:var(--bg);color:var(--ink);font-family:var(--font);font-siz
 .intro p b{color:var(--ink);font-weight:500}
 
 .main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}
-@media (max-width:1000px){.main{grid-template-columns:1fr;gap:48px}.result{position:static}}
+@media (max-width:1000px){.main{grid-template-columns:minmax(0,1fr);gap:40px}.result{position:static}}
 
 .leg{padding:22px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:40px minmax(0,1fr);gap:24px;align-items:start}
 .leg>div{min-width:0}
@@ -120,6 +120,7 @@ html,body{background:var(--bg);color:var(--ink);font-family:var(--font);font-siz
 .sec-title{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--mute);font-weight:500;margin-bottom:12px}
 svg.chart{width:100%;height:auto;display:block}
 svg.chart text{font-family:var(--mono)}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table.alt{width:100%;border-collapse:collapse;font-size:12px}
 table.alt th{text-align:left;font-weight:500;color:var(--mute);padding:6px 0;border-bottom:1px solid var(--line);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap}
 table.alt td{padding:8px 0;border-bottom:1px solid var(--line-2);font-family:var(--mono);vertical-align:top}
@@ -134,6 +135,19 @@ table.alt td:nth-child(2) .tg{display:block;margin:2px 0 0}
 .strat .split .s-value{font-family:var(--mono);font-size:16px;font-weight:500}
 .foot{margin-top:72px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--mute);gap:20px;flex-wrap:wrap}
 .foot .model{max-width:70ch}
+/* mobile — en fin de feuille pour primer sur les règles de base */
+@media (max-width:600px){
+  .page{padding:16px 16px 40px}
+  .intro{padding:36px 0 28px}
+  .leg{grid-template-columns:minmax(0,1fr);gap:0;padding:18px 0}
+  .leg-num{display:none}
+  .leg-name{font-size:21px}
+  .stats{grid-template-columns:1fr 1fr;gap:16px}
+  .stat .s-value{font-size:16px}
+  .time-xl{font-size:clamp(48px,14vw,72px)}
+  table.alt td:nth-child(3),table.alt th:nth-child(3),table.alt td:nth-child(5),table.alt th:nth-child(5),table.alt td:nth-child(6),table.alt th:nth-child(6){display:none}
+  table.alt td .tg{display:block;margin:2px 0 0}
+}
 </style>
 </head>
 <body>
@@ -514,12 +528,12 @@ function render(s){
   <div class="divider"></div>
   <div><div class="sec-title">Braquets</div>${chart(pick,need)}</div>
   <div class="divider"></div>
-  <div><div class="sec-title">Classement</div><table class="alt"><thead><tr><th>Plateaux</th><th>Cassette</th><th class="n">Bosse</th><th class="n">Croisière</th><th class="n">Marge ↑</th><th class="n">Marge ↓</th><th class="n">Score</th></tr></thead><tbody>`;
+  <div><div class="sec-title">Classement</div><div class="tbl"><table class="alt"><thead><tr><th>Plateaux</th><th>Cassette</th><th class="n">Bosse</th><th class="n">Croisière</th><th class="n">Marge ↑</th><th class="n">Marge ↓</th><th class="n">Score</th></tr></thead><tbody>`;
   // une ligne par config de plateaux : meilleure cassette en ligne, les autres en mention
   const grouped=[]; const seen=new Map();
   list.forEach(c=>{ const k=c.type+name(c); if(!seen.has(k)){ seen.set(k,grouped.length); grouped.push({...c,others:[]}); } else grouped[seen.get(k)].others.push(c); });
   grouped.slice(0,8).forEach((c,i)=>{ html+=`<tr class="${i===0?"pick":""}"><td>${name(c)}<span class="tg">${typeShort(c)}${c.aft?" · am":""}${c.over?" · +"+c.over+" FD":""}</span></td><td>${c.cassName}${c.others.length?`<span class="tg">ou ${c.others.slice(0,2).map(o=>o.cassName+" ("+Math.max(0,o.score).toFixed(0)+")").join(", ")}</span>`:""}</td><td class="n">${c.cb.r}×${c.cb.cg}</td><td class="n">${c.rings[0]}×${c.cogs[c.idx]}</td><td class="n">${c.headroom}</td><td class="n">${c.footroom}</td><td class="n">${Math.max(0,c.score).toFixed(0)}</td></tr>`; });
-  html+=`</tbody></table></div>
+  html+=`</tbody></table></div></div>
   <div class="divider"></div>
   <div class="strat"><div class="sec-title">Course / entraînement</div>`;
   const tr=s.rTrain[0];
@@ -532,19 +546,21 @@ function render(s){
 }
 
 function chart(c,need){
-  const W=640, rowH=15, pad={l:52,r:10,t:40,b:20}, rows=[];
+  // graphique adapté à la largeur : sur mobile, viewBox plus étroit pour que le texte reste lisible
+  const narrow=window.innerWidth<700;
+  const W=narrow?360:640, rowH=narrow?14:15, fs=narrow?10:9, pad={l:narrow?46:52,r:narrow?6:10,t:40,b:20}, rows=[];
   c.rings.forEach(r=>c.cogs.forEach(cg=>rows.push({r,cg,lo:kmhFor(r/cg,need.cad-20,need.circ),hi:kmhFor(r/cg,need.cad+20,need.circ)})));
   const H=pad.t+rows.length*rowH+pad.b;
   const vmax=Math.max(...rows.map(r=>r.hi))*1.03;
   const x=v=>pad.l+v/vmax*(W-pad.l-pad.r);
   let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Plage de vitesse de chaque braquet">`;
-  for(let v=0;v<=vmax;v+=10) s+=`<line x1="${x(v)}" y1="${pad.t-4}" x2="${x(v)}" y2="${H-pad.b}" stroke="var(--line-2)"/><text x="${x(v)}" y="${H-6}" font-size="9" fill="var(--mute)" text-anchor="middle">${v}</text>`;
+  for(let v=0;v<=vmax;v+=10) s+=`<line x1="${x(v)}" y1="${pad.t-4}" x2="${x(v)}" y2="${H-pad.b}" stroke="var(--line-2)"/><text x="${x(v)}" y="${H-6}" font-size="${fs}" fill="var(--mute)" text-anchor="middle">${v}</text>`;
   rows.forEach((row,i)=>{ const y=pad.t+i*rowH, onBig=row.r===c.rings[0], isCruise=onBig&&row.cg===c.cogs[c.idx], isClimb=row.r===c.cb.r&&row.cg===c.cb.cg;
-    s+=`<text x="${pad.l-8}" y="${y+rowH/2+3}" font-size="9" text-anchor="end" fill="${isCruise||isClimb?"var(--ink)":"var(--mute)"}" font-weight="${isCruise||isClimb?500:400}">${row.r}×${row.cg}</text>`;
+    s+=`<text x="${pad.l-6}" y="${y+rowH/2+3}" font-size="${fs}" text-anchor="end" fill="${isCruise||isClimb?"var(--ink)":"var(--mute)"}" font-weight="${isCruise||isClimb?500:400}">${row.r}×${row.cg}</text>`;
     s+=`<rect x="${x(row.lo)}" y="${y+3}" width="${Math.max(1,x(row.hi)-x(row.lo))}" height="${rowH-6}" fill="${isCruise?"var(--ink)":isClimb?"var(--mute)":onBig?"var(--fill)":"var(--line)"}"/>`;
   });
   // repères sur deux niveaux pour que les libellés ne se chevauchent pas
-  const mark=(v,label,level)=>`<line x1="${x(v)}" y1="${pad.t-4}" x2="${x(v)}" y2="${H-pad.b}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 3"/><text x="${x(v)}" y="${pad.t-10-level*12}" font-size="9" fill="var(--ink)" text-anchor="middle">${label}</text>`;
+  const mark=(v,label,level)=>`<line x1="${x(v)}" y1="${pad.t-4}" x2="${x(v)}" y2="${H-pad.b}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 3"/><text x="${x(v)}" y="${pad.t-10-level*12}" font-size="${fs}" fill="var(--ink)" text-anchor="middle">${label}</text>`;
   const marks=[[need.climbResV*3.6,`rampe ${need.ramp}%`],[need.climbV*3.6,`bosse ${need.grade}%`],[need.speed,"croisière"]].sort((a,b)=>a[0]-b[0]);
   let lastX=-1e9, level=0;
   marks.forEach(([v,l])=>{ level=(x(v)-lastX<70)?1-level:0; s+=mark(v,l,level); lastX=x(v); });
@@ -552,6 +568,7 @@ function chart(c,need){
   return s;
 }
 compute();
+let rsz; window.addEventListener("resize",()=>{clearTimeout(rsz); rsz=setTimeout(compute,150);});
 </script>
 </body>
 </html>
