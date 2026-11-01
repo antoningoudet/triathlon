@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chainring Goal</title>
+<meta name="description" content="Quels plateaux et quelle cassette pour ta course — un calculateur minimal de transmission.">
+<meta property="og:title" content="Chainring Goal">
+<meta property="og:description" content="Quels plateaux et quelle cassette pour ta course — un calculateur minimal de transmission.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚙️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#FAFAF7; --bg-inv:#0E0E0C; --ink:#111111; --ink-inv:#FAFAF7; --mute:#8A8A85; --mute-2:#BEBEB8; --line:#E6E6E0; --line-2:#F0F0EA; --fill:#D9D9D3;
+  --font:'Geist',-apple-system,'Helvetica Neue',Helvetica,sans-serif; --mono:'Geist Mono','SF Mono',Menlo,monospace;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  color-scheme:dark; --bg:#0E0E0C; --bg-inv:#FAFAF7; --ink:#F2F2EE; --ink-inv:#111111; --mute:#8A8A85; --mute-2:#4A4A46; --line:#262624; --line-2:#1C1C1A; --fill:#3A3A36;
+}}
+:root[data-theme="dark"]{ color-scheme:dark; --bg:#0E0E0C; --bg-inv:#FAFAF7; --ink:#F2F2EE; --ink-inv:#111111; --mute:#8A8A85; --mute-2:#4A4A46; --line:#262624; --line-2:#1C1C1A; --fill:#3A3A36; }
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01","cv11"}
+.page{max-width:1280px;margin:0 auto;padding:28px 40px 48px}
+@media (max-width:760px){.page{padding:20px 20px 40px}}
+
+.head{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.head .h-title{font-size:13px;font-weight:500}
+.head .dot{display:inline-block;width:6px;height:6px;background:var(--ink);border-radius:50%;margin-right:10px;vertical-align:middle;transform:translateY(-1px)}
+.head .h-meta{font-family:var(--mono);font-size:11px;color:var(--mute);display:flex;gap:20px;align-items:baseline}
+.head .h-link{color:var(--ink);text-decoration:none;font-size:12px;font-weight:500;border-bottom:1px solid var(--ink);padding-bottom:1px}
+.head .h-link:hover{color:var(--mute);border-color:var(--mute)}
+@media (max-width:600px){.head .h-meta span{display:none}}
+
+.intro{padding:72px 0 56px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end}
+@media (max-width:900px){.intro{grid-template-columns:1fr;padding:48px 0 40px;gap:20px}}
+.intro h1{font-size:clamp(40px,6vw,72px);font-weight:300;letter-spacing:-0.04em;line-height:0.95}
+.intro p{font-size:13px;color:var(--mute);max-width:46ch}
+.intro p b{color:var(--ink);font-weight:500}
+
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}
+@media (max-width:1000px){.main{grid-template-columns:1fr;gap:48px}.result{position:static}}
+
+.leg{padding:22px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:40px minmax(0,1fr);gap:24px;align-items:start}
+.leg>div{min-width:0}
+.leg:last-child{border-bottom:1px solid var(--line)}
+.leg-num{font-family:var(--mono);font-size:11px;color:var(--mute-2);padding-top:4px}
+.leg-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.leg-name{font-size:24px;font-weight:500;letter-spacing:-0.02em}
+.leg-sub{font-size:11px;color:var(--mute);font-family:var(--mono)}
+
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.fields.two{grid-template-columns:1fr 1fr}
+@media (max-width:1100px){.fields{grid-template-columns:1fr 1fr}}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label,.lbl{font-size:10px;color:var(--mute);letter-spacing:0.08em;text-transform:uppercase;font-weight:500}
+.field .input-row{display:flex;align-items:baseline;gap:6px;padding:4px 0;border-bottom:1px solid var(--line);transition:border-color .15s}
+.field:focus-within .input-row{border-bottom-color:var(--ink)}
+.field input,.field select{background:transparent;border:none;outline:none;font-family:var(--mono);font-size:20px;font-weight:500;color:var(--ink);width:100%;min-width:0;letter-spacing:-0.01em}
+.field select{font-size:14px;font-family:var(--font);font-weight:400;appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:14px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238A8A85' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right center}
+.field input::-webkit-outer-spin-button,.field input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.field input[type=number]{-moz-appearance:textfield}
+.field .unit{font-family:var(--mono);font-size:11px;color:var(--mute);white-space:nowrap}
+.field.wide{grid-column:1/-1}
+
+.seg{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);margin-bottom:18px;width:fit-content;max-width:100%}
+.seg label{padding:7px 12px;font-size:12px;cursor:pointer;color:var(--mute);border-right:1px solid var(--line);position:relative;white-space:nowrap;flex:1 1 auto;text-align:center}
+.seg label:last-child{border-right:0}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg label:has(input:checked){background:var(--bg-inv);color:var(--ink-inv)}
+.seg label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+
+.check{display:flex;align-items:flex-start;gap:10px;font-size:12px;color:var(--mute);margin-top:16px;cursor:pointer}
+/* étoiles : DOM inversé + row-reverse pour que les étoiles à gauche de la cochée s’allument */
+.stars{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:4px;width:fit-content}
+.stars label{position:relative;font-size:28px;line-height:1;color:var(--mute-2);cursor:pointer;transition:color .1s}
+.stars input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.stars label:has(input:checked),.stars label:has(input:checked)~label{color:var(--ink)}
+.stars:hover label{color:var(--mute-2)}
+.stars label:hover,.stars label:hover~label{color:var(--ink)}
+.stars label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}
+.check input{width:14px;height:14px;accent-color:var(--ink);margin:2px 0 0;flex:none}
+
+.drop{display:block;border:1px dashed var(--mute-2);padding:18px 20px;text-align:center;font-family:var(--mono);font-size:11px;line-height:1.6;color:var(--mute);cursor:pointer;margin-bottom:18px;transition:border-color .15s;overflow-wrap:anywhere}
+.drop.on,.drop:hover{border-color:var(--ink);color:var(--ink)}
+.drop input{display:none}
+.gpx{display:none;margin-bottom:22px}
+.gpx .g-head{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:11px;margin-bottom:8px}
+.gpx .g-head b{font-weight:500;color:var(--ink)}
+.gpx .g-head span{color:var(--mute)}
+.gpx svg{width:100%;height:80px;display:block}
+.gpx .g-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+@media (max-width:600px){.gpx .g-stats{grid-template-columns:1fr 1fr}}
+.gpx .g-stats .s-value{font-size:14px}
+.hint{font-size:11px;color:var(--mute);margin-top:10px;font-family:var(--mono)}
+
+.result{position:sticky;top:24px;align-self:start;display:flex;flex-direction:column;gap:28px}
+.result-label{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between;align-items:baseline}
+.result-label .race-tag{font-family:var(--mono);font-size:10px;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:500}
+.time-xl{font-weight:300;font-size:clamp(56px,7.5vw,104px);line-height:0.85;letter-spacing:-0.05em;font-variant-numeric:tabular-nums;font-feature-settings:"tnum","lnum","ss01";white-space:nowrap}
+.time-xl .colon{color:var(--mute-2)}
+.cass-line{font-family:var(--mono);font-size:13px;color:var(--mute);margin-top:14px;display:flex;gap:14px;flex-wrap:wrap}
+.cass-line b{color:var(--ink);font-weight:500}
+.divider{height:1px;background:var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 24px}
+@media (max-width:1000px){.stats{grid-template-columns:1fr 1fr}}
+.stat .s-label{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--mute);margin-bottom:6px;font-weight:500}
+.stat .s-value{font-family:var(--mono);font-size:18px;font-weight:500;color:var(--ink)}
+.stat .s-unit{color:var(--mute);margin-left:3px;font-size:12px}
+.stat .s-sub{font-family:var(--mono);font-size:10px;color:var(--mute);margin-top:3px}
+.stat.bad .s-value{text-decoration:underline;text-decoration-color:var(--mute-2);text-underline-offset:4px}
+.notes{list-style:none;font-size:12px;color:var(--mute)}
+.notes li{padding:6px 0;border-top:1px solid var(--line-2);display:flex;gap:10px}
+.notes li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--mute-2);flex:none;margin-top:7px}
+.notes li.bad{color:var(--ink)} .notes li.bad::before{background:var(--ink)}
+.sec-title{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;color:var(--mute);font-weight:500;margin-bottom:12px}
+svg.chart{width:100%;height:auto;display:block}
+svg.chart text{font-family:var(--mono)}
+table.alt{width:100%;border-collapse:collapse;font-size:12px}
+table.alt th{text-align:left;font-weight:500;color:var(--mute);padding:6px 0;border-bottom:1px solid var(--line);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap}
+table.alt td{padding:8px 0;border-bottom:1px solid var(--line-2);font-family:var(--mono);vertical-align:top}
+table.alt td.n,table.alt th.n{text-align:right;white-space:nowrap;padding-left:12px}
+table.alt tr.pick td{font-weight:500}
+table.alt td .tg{color:var(--mute);font-size:10px;margin-left:6px;display:inline-block}
+table.alt td:nth-child(2) .tg{display:block;margin:2px 0 0}
+.strat p{font-size:13px;margin-top:8px}
+.strat b{font-weight:500}
+.strat .split{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:12px 0}
+.strat .split div{border-top:1px solid var(--line);padding-top:8px}
+.strat .split .s-value{font-family:var(--mono);font-size:16px;font-weight:500}
+.foot{margin-top:72px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--mute);gap:20px;flex-wrap:wrap}
+.foot .model{max-width:70ch}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="head">
+  <div class="h-title"><span class="dot"></span>Chainring Goal</div>
+  <div class="h-meta"><a href="../" class="h-link">← Triathlon Time Goal</a><span>Plateaux · Cassette · Braquets</span><span>v2.0</span></div>
+</header>
+
+<section class="intro">
+  <h1>Choisis ta transmission.</h1>
+  <p><b>Méthode</b> Ta vitesse et ta cadence fixent le braquet de croisière. Ton FTP, ton poids et la pente max fixent le braquet mini. L’app classe ensuite les combos plateaux × cassette de ton groupe : ligne de chaîne, marge au-dessus, finesse des sauts, rien de gaspillé.</p>
+</section>
+
+<main class="main">
+<form id="form" autocomplete="off">
+
+  <div class="leg">
+    <div class="leg-num">01</div>
+    <div>
+      <div class="leg-head"><div class="leg-name">Toi</div><div class="leg-sub">athlète</div></div>
+      <div class="seg">
+        <label><input type="radio" name="disc" value="tri" checked>Triathlon / CLM</label>
+        <label><input type="radio" name="disc" value="route">Route peloton</label>
+      </div>
+      <div class="fields two">
+        <div class="field"><label for="weight">Poids</label><div class="input-row"><input type="number" id="weight" value="72" min="40" max="130"><span class="unit">kg</span></div></div>
+        <div class="field"><label for="ftp">FTP</label><div class="input-row"><input type="number" id="ftp" value="270" min="100" max="500"><span class="unit">W</span></div></div>
+      </div>
+      <div class="lbl" style="margin-top:18px;margin-bottom:8px">Position — à quel point tu es aéro</div>
+      <div class="stars" role="radiogroup" aria-label="Niveau aéro">
+        <label title="5"><input type="radio" name="aero" value="5"><span>★</span></label>
+        <label title="4"><input type="radio" name="aero" value="4"><span>★</span></label>
+        <label title="3"><input type="radio" name="aero" value="3" checked><span>★</span></label>
+        <label title="2"><input type="radio" name="aero" value="2"><span>★</span></label>
+        <label title="1"><input type="radio" name="aero" value="1"><span>★</span></label>
+      </div>
+      <p class="hint" id="cdahint"></p>
+    </div>
+  </div>
+
+  <div class="leg">
+    <div class="leg-num">02</div>
+    <div>
+      <div class="leg-head"><div class="leg-name">Transmission</div><div class="leg-sub">groupe actuel</div></div>
+      <div class="fields two">
+        <div class="field"><label for="group">Groupe</label><div class="input-row"><select id="group">
+          <optgroup label="Shimano 12v">
+            <option value="shimano-da">Dura-Ace R9200</option>
+            <option value="shimano-ult">Ultegra R8100</option>
+            <option value="shimano-105">105 R7100 / R7150</option></optgroup>
+          <optgroup label="SRAM AXS 12v">
+            <option value="sram-red-e1">Red AXS E1 (2024)</option>
+            <option value="sram-red-d1">Red eTap AXS D1</option>
+            <option value="sram-force">Force AXS</option>
+            <option value="sram-rival">Rival AXS</option></optgroup>
+          <optgroup label="Campagnolo">
+            <option value="campa-sr">Super Record 13 WRL</option></optgroup></select></div></div>
+        <div class="field"><label for="tire">Pneus</label><div class="input-row"><select id="tire">
+          <option value="2.096">700×23</option><option value="2.105" selected>700×25</option><option value="2.136">700×28</option><option value="2.146">700×30</option><option value="2.155">700×32</option></select></div></div>
+      </div>
+      <label class="check"><input type="checkbox" id="after" checked>Inclure l’aftermarket et le hors-spec — 56/42, 58/42, mono plateau narrow-wide, plateaux au-delà du max officiel du dérailleur avant (+4 dents max)</label>
+      <p class="hint" id="limits"></p>
+    </div>
+  </div>
+
+  <div class="leg">
+    <div class="leg-num">03</div>
+    <div>
+      <div class="leg-head"><div class="leg-name">Course cible</div><div class="leg-sub">parcours ou activité passée</div></div>
+      <label class="drop" id="drop"><input type="file" id="gpx" accept=".gpx,application/gpx+xml">Dépose un GPX — tracé du parcours (pentes, descentes) ou activité passée équivalente (+ ta vitesse et ta cadence réelles)</label>
+      <div class="gpx" id="gpxbox"></div>
+      <div class="seg">
+        <label><input type="radio" name="prof" value="plat" checked>Plat</label>
+        <label><input type="radio" name="prof" value="vallonne">Vallonné</label>
+        <label><input type="radio" name="prof" value="montagne">Montagne</label>
+      </div>
+      <div class="fields two">
+        <div class="field"><label for="speed">Vitesse moyenne</label><div class="input-row"><input type="number" id="speed" value="36" min="15" max="60" step="0.5"><span class="unit">km/h</span></div></div>
+        <div class="field"><label for="cad">Cadence moyenne</label><div class="input-row"><input type="number" id="cad" value="88" min="50" max="130"><span class="unit">rpm</span></div></div>
+        <div class="field"><label for="grade">Pente soutenue (≥ 2 km)</label><div class="input-row"><input type="number" id="grade" value="2" min="0" max="20" step="0.5"><span class="unit">%</span></div></div>
+        <div class="field"><label for="ramp">Rampe max (500 m)</label><div class="input-row"><input type="number" id="ramp" value="5" min="0" max="30" step="0.5"><span class="unit">%</span></div></div>
+      </div>
+      <p class="hint" id="cadhint"></p>
+      <p class="hint">Pente soutenue = la montée où tu passes plusieurs minutes (tu veux y rester proche de ta cadence). Rampe = le mur court (tu veux juste ne pas caler). Sans GPX, le profil pré-remplit les deux.</p>
+    </div>
+  </div>
+
+  <div class="leg">
+    <div class="leg-num">04</div>
+    <div>
+      <div class="leg-head"><div class="leg-name">Entraînement</div><div class="leg-sub">terrain habituel</div></div>
+      <div class="seg" style="margin-bottom:0">
+        <label><input type="radio" name="train" value="plat">Plat</label>
+        <label><input type="radio" name="train" value="vallonne" checked>Vallonné</label>
+        <label><input type="radio" name="train" value="montagne">Montagne</label>
+      </div>
+      <p class="hint">Même puissance qu’en course, seul le terrain change (pentes plus raides). Donne le setup entraînement et ce qu’il faut changer avant la course.</p>
+    </div>
+  </div>
+
+</form>
+
+<aside class="result" id="out"></aside>
+</main>
+
+<footer class="foot">
+  <span class="model">P = m·g·v·(pente + Crr) + ½·ρ·CdA·v³ · Crr 0,004 · CdA selon position (0,40 → 0,21), ramené vers 0,40 quand la pente augmente · montée à 95 % FTP, course comme entraînement · cadence mini en bosse = cadence moyenne − 20 · vélo 9 kg · catalogue constructeur + aftermarket courant, vérifie capacité du dérailleur arrière et longueur de chaîne</span>
+  <span><a href="../" style="color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink)">Triathlon Time Goal</a> &nbsp;·&nbsp; Chainring Goal</span>
+</footer>
+</div>
+
+<script>
+// rings: [big, small, source] — "o" catalogue constructeur, "a" aftermarket courant
+const CAT = {
+  shimano:{ name:"Shimano 12v",
+    cass:{ "11-30":[11,12,13,14,15,16,17,19,21,24,27,30], "11-34":[11,12,13,14,15,17,19,21,24,27,30,34] },
+    cassSrc:{},
+    two:[[46,30,"a"],[48,32,"a"],[50,34,"o"],[52,36,"o"],[53,39,"a"],[54,40,"o"],[54,42,"a"],[56,40,"a"],[56,42,"a"],[56,44,"a"],[58,42,"a"],[58,44,"a"]],
+    one:[48,50,52,54,56,58,60,62,64,66,68], oneCass:["11-30","11-34"] },
+  sram:{ name:"SRAM AXS 12v",
+    cass:{ "10-28":[10,11,12,13,14,15,16,17,19,21,24,28], "10-30":[10,11,12,13,14,15,17,19,21,24,27,30], "10-33":[10,11,12,13,14,15,17,19,21,24,28,33], "10-36":[10,11,12,13,15,17,19,21,24,28,32,36], "10-44 XPLR":[10,11,12,13,15,17,19,21,24,28,36,44] },
+    cassSrc:{},
+    two:[[46,33,"o"],[48,35,"o"],[50,37,"o"],[52,39,"a"],[54,41,"o"],[56,43,"a"],[58,44,"a"]], twoCass:["10-28","10-30","10-33","10-36"],
+    one:[46,48,50,52,54,56,58,60,62,64,66,68], oneCass:["10-28","10-30","10-33","10-36","10-44 XPLR"] },
+  campa:{ name:"Campagnolo 13v",
+    cass:{ "10-29":[10,11,12,13,14,15,16,17,19,21,23,26,29], "10-33":[10,11,12,13,14,15,16,17,19,21,24,28,33] },
+    cassSrc:{},
+    two:[[45,29,"o"],[48,32,"o"],[50,34,"o"],[52,36,"a"],[54,40,"a"]], one:[48,50,52,54,56,58,60,62,64], oneCass:["10-29","10-33"] }
+};
+// limites par niveau de groupe : fdMax = plus grand plateau accepté par le dérailleur avant (spec officielle), rdMax = plus grand pignon du dérailleur arrière
+const GROUPS = {
+  "shimano-da":{cat:"shimano",name:"Dura-Ace R9200",fdMax:55,rdMax:34},
+  "shimano-ult":{cat:"shimano",name:"Ultegra R8100",fdMax:52,rdMax:34,note:"54 passe en pratique"},
+  "shimano-105":{cat:"shimano",name:"105 R7100",fdMax:52,rdMax:34,note:"FD = ancien 11v, 54 limite"},
+  "sram-red-e1":{cat:"sram",name:"Red AXS E1",fdMax:56,rdMax:36},
+  "sram-red-d1":{cat:"sram",name:"Red eTap AXS D1",fdMax:50,rdMax:36,note:"RD 33-max ou 36-max selon version"},
+  "sram-force":{cat:"sram",name:"Force AXS",fdMax:50,rdMax:36},
+  "sram-rival":{cat:"sram",name:"Rival AXS",fdMax:50,rdMax:36,note:"48 max sur l’ancien D1"},
+  "campa-sr":{cat:"campa",name:"Super Record 13",fdMax:50,rdMax:33}
+};
+const PROF = { plat:{grade:2,ramp:5}, vallonne:{grade:4,ramp:8}, montagne:{grade:6,ramp:10} };
+const TRAIN = { plat:{grade:2,ramp:5}, vallonne:{grade:5,ramp:9}, montagne:{grade:7,ramp:12} };
+// CdA par niveau aéro (position tenue sur le plat)
+const CDA = {1:0.40, 2:0.34, 3:0.30, 4:0.26, 5:0.21};
+const AERO_LABEL = {1:"Cocottes, buste relevé", 2:"Cocottes, buste bas, bras pliés", 3:"Drops ou prolongateurs non optimisés", 4:"Position tri réglée (fitting)", 5:"CLM optimisé (soufflerie ou test terrain)"};
+
+function climbSpeed(P,mass,gradePct,cdaPos){
+  const g=9.81, ang=Math.atan(gradePct/100), crr=0.004, rho=1.2;
+  // plus ça monte, plus on se redresse : CdA tiré vers 0,40 (upright) à partir de 10 %
+  const cda=cdaPos+(0.40-cdaPos)*Math.min(1,gradePct/10);
+  const f=v=> mass*g*v*(Math.sin(ang)+crr*Math.cos(ang)) + 0.5*rho*cda*v**3 - P;
+  let lo=0.1, hi=30; for(let i=0;i<60;i++){const m=(lo+hi)/2; f(m)>0?hi=m:lo=m;} return (lo+hi)/2;
+}
+const ratioFor=(kmh,rpm,circ)=> (kmh/3.6)/(rpm/60)/circ;
+const kmhFor=(ratio,rpm,circ)=> ratio*circ*rpm/60*3.6;
+
+// ---------- GPX ----------
+function parseGPX(txt){
+  const doc=new DOMParser().parseFromString(txt,"application/xml");
+  if(doc.getElementsByTagName("parsererror").length) throw new Error("fichier XML invalide");
+  const pts=[...doc.getElementsByTagName("trkpt")].map(p=>{
+    const cadEl=p.getElementsByTagNameNS("*","cad")[0];
+    return { lat:+p.getAttribute("lat"), lon:+p.getAttribute("lon"),
+      ele:+(p.getElementsByTagName("ele")[0]?.textContent ?? NaN),
+      t:Date.parse(p.getElementsByTagName("time")[0]?.textContent ?? ""),
+      cad:cadEl?+cadEl.textContent:NaN };
+  });
+  if(pts.length<10) throw new Error("pas assez de points");
+  const R=6371000, rad=x=>x*Math.PI/180;
+  const d=[0]; for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];
+    const dl=rad(b.lat-a.lat), dn=rad(b.lon-a.lon);
+    const h=Math.sin(dl/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dn/2)**2;
+    d.push(d[i-1]+2*R*Math.asin(Math.sqrt(h)));}
+  const dist=d[d.length-1];
+  const hasEle=pts.some(p=>!isNaN(p.ele));
+  let dplus=0, maxGrade=0, maxGrade2k=0, profile=[];
+  if(hasEle){
+    const step=50, n=Math.floor(dist/step), ele=[]; let j=0;
+    for(let k=0;k<=n;k++){const x=k*step; while(j<pts.length-2&&d[j+1]<x) j++;
+      const f=(x-d[j])/Math.max(1,d[j+1]-d[j]); ele.push(pts[j].ele+(pts[j+1].ele-pts[j].ele)*Math.min(1,Math.max(0,f)));}
+    const sm=ele.map((_,i)=>{let s=0,c=0;for(let k=-3;k<=3;k++){if(ele[i+k]!=null){s+=ele[i+k];c++;}}return s/c;});
+    for(let i=1;i<sm.length;i++){const dz=sm[i]-sm[i-1]; if(dz>0) dplus+=dz;}
+    const win=10; // 500 m
+    for(let i=win;i<sm.length;i++){const gr=(sm[i]-sm[i-win])/(win*step)*100; if(gr>maxGrade) maxGrade=gr;}
+    const win2=40; // 2 km
+    for(let i=win2;i<sm.length;i++){const gr=(sm[i]-sm[i-win2])/(win2*step)*100; if(gr>maxGrade2k) maxGrade2k=gr;}
+    profile=sm;
+  }
+  const hasT=pts.every(p=>!isNaN(p.t));
+  let avg=null, vmax=null, cad=null;
+  if(hasT){
+    const sp=[]; let moving=0, movDist=0;
+    for(let i=1;i<pts.length;i++){const dt=(pts[i].t-pts[i-1].t)/1000, dd=d[i]-d[i-1];
+      if(dt>0&&dt<60){const v=dd/dt*3.6; if(v>3){moving+=dt;movDist+=dd;} if(dd>5) sp.push(v);}}
+    if(moving>0) avg=movDist/moving*3.6;
+    sp.sort((a,b)=>a-b); if(sp.length) vmax=sp[Math.floor(sp.length*0.985)];
+  }
+  const cads=pts.map(p=>p.cad).filter(c=>c>30);
+  if(cads.length>pts.length*0.3) cad=cads.reduce((a,b)=>a+b,0)/cads.length;
+  return {dist, dplus, maxGrade, maxGrade2k, avg, vmax, cad, hasEle, hasT, profile};
+}
+
+function profileSVG(prof){
+  if(!prof.length) return "";
+  const W=600,H=80, mn=Math.min(...prof), mx=Math.max(...prof), rng=Math.max(50,mx-mn);
+  const pt=prof.map((e,i)=>`${(i/(prof.length-1)*W).toFixed(1)},${(H-4-(e-mn)/rng*(H-8)).toFixed(1)}`);
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="profil altimétrique"><path d="M0,${H} L${pt.join(" L")} L${W},${H} Z" fill="var(--line)"/><polyline points="${pt.join(" ")}" fill="none" stroke="var(--ink)" stroke-width="1"/></svg>`;
+}
+
+// ---------- configs ----------
+function buildConfigs(gk,bigCass){
+  const G=GROUPS[gk], c=CAT[G.cat], out=[], after=$("after").checked;
+  const twoCass=c.twoCass||Object.keys(c.cass).filter(k=>!k.includes("XPLR"));
+  // montagne : grandes cassettes uniquement (≥ 33 dents), et seul profil où les sous-compacts (46/30, 48/32…) sont proposés
+  const cassOk=k=>{ const cogs=c.cass[k]; const big=cogs[cogs.length-1]; if(bigCass&&big<33) return false; if(k.includes("XPLR")) return true; return big<=G.rdMax; };
+  const stockRings=c.two.filter(t=>t[2]==="o").map(t=>t[0]), stockMax=Math.max(...stockRings), subMin=Math.min(...stockRings);
+  for(const [b,s,src] of c.two) for(const k of twoCass){
+    if(!cassOk(k)) continue;
+    if(b<subMin&&!bigCass) continue;
+    const aft=src==="a"||c.cassSrc[k]==="a", over=b-G.fdMax;
+    if((aft||over>0)&&!after) continue;
+    if(over>4) continue;
+    out.push({type:"2x",rings:[b,s],aft,over:Math.max(0,over),subMin,cassName:k,cogs:c.cass[k]});
+  }
+  for(const r of c.one) for(const k of c.oneCass){ if(!cassOk(k)) continue; const aft=c.cassSrc[k]==="a"; if(aft&&!after) continue; out.push({type:"1x",rings:[r],aft:true,over:0,stockMax,cassName:k,cogs:c.cass[k]}); }
+  return out;
+}
+function evalConfig(cfg,need,disc){
+  const big=cfg.rings[0], small=cfg.rings[cfg.rings.length-1], cogs=cfg.cogs;
+  const low=small/cogs[cogs.length-1], high=big/cogs[0];
+  let score=100; const why=[], bad=[];
+  const cadClimb=need.climbV/(low*need.circ)*60;
+  // chaque rpm perdu en bosse par rapport à ta cadence naturelle coûte ; sous − 20 rpm ça devient rédhibitoire
+  const climbLoss=Math.max(0,need.cad-cadClimb);
+  score-=Math.min(climbLoss,20)*0.6+Math.max(0,climbLoss-20)*3;
+  if(cadClimb<need.cadMin) bad.push(`Bosse à ${need.grade} % : même sur ${small}×${cogs[cogs.length-1]} tu tombes à ${cadClimb.toFixed(0)} rpm, bien sous ta cadence (${need.cad})`);
+  else if(climbLoss>8) bad.push(`Bosse à ${need.grade} % : au mieux ${cadClimb.toFixed(0)} rpm sur ${small}×${cogs[cogs.length-1]}, ${climbLoss.toFixed(0)} rpm sous ta cadence`);
+  else why.push(`Bosse à ${need.grade} % : ${(need.climbV*3.6).toFixed(0)} km/h à ${need.ftpW} W`);
+  // braquet de bosse : parmi les combos qui tiennent ta cadence à ± 6 %, on prend celui qui laisse le plus de pignons en dessous
+  const climbRatio=need.climbV/(need.cad/60)/need.circ;
+  let cb=null;
+  cfg.rings.forEach(r=>cogs.forEach((cg,i)=>{ const e=Math.abs(Math.log((r/cg)/climbRatio)), below=cogs.length-1-i; const cand={e,r,cg,i,below,ok:e<0.06};
+    if(!cb) cb=cand; else if(cand.ok&&!cb.ok) cb=cand; else if(cand.ok&&cb.ok){ if(cand.below>cb.below||(cand.below===cb.below&&cand.e<cb.e)) cb=cand; } else if(!cand.ok&&!cb.ok&&cand.e<cb.e) cb=cand; }));
+  const cup=cogs[cb.i+1]?cogs[cb.i+1]/cogs[cb.i]-1:0, cdn=cogs[cb.i-1]?cogs[cb.i]/cogs[cb.i-1]-1:0;
+  const climbStep=((cup+cdn)/((cup&&cdn)?2:1))*100;
+  score-=Math.max(0,climbStep-7)*1.2;
+  if(climbStep>10) bad.push(`En bosse sur ${cb.r}×${cb.cg} : sauts de ${climbStep.toFixed(0)} % par clic, dur de tenir ${need.cad} rpm`);
+  else why.push(`En bosse sur ${cb.r}×${cb.cg} : sauts de ${climbStep.toFixed(0)} % par clic`);
+  // marge en dessous du braquet de bosse : pente qui se durcit, vent, fatigue
+  const footroom=cb.below;
+  if(footroom<2){ score-=(2-footroom)*6; bad.push(`${footroom===0?"Aucun":"Un seul"} pignon sous le braquet de bosse (${cb.r}×${cb.cg}) : dès que ça se durcit tu es au bout de la cassette`); }
+  else why.push(`${footroom} pignons sous le braquet de bosse`);
+  // rampe : le mur court, en danseuse — plancher à cadence − 30, pénalité douce sous − 20
+  const cadRes=need.climbResV/(low*need.circ)*60, resOk=cadRes>=need.cad-30;
+  score-=Math.max(0,need.cad-20-cadRes)*0.4;
+  if(!resOk){ score-=(need.cad-30-cadRes)*1.2; bad.push(`Rampe à ${need.ramp} % : ${cadRes.toFixed(0)} rpm sur ${small}×${cogs[cogs.length-1]}, tu cales`); }
+  else if(cadRes<need.cad-20) bad.push(`Rampe à ${need.ramp} % : ${cadRes.toFixed(0)} rpm sur ${small}×${cogs[cogs.length-1]}, en danseuse`);
+  else why.push(`Rampe à ${need.ramp} % : ${cadRes.toFixed(0)} rpm, ça passe`);
+  let idx=-1, best=1e9;
+  cogs.forEach((cg,i)=>{const e=Math.abs(Math.log((big/cg)/need.cruise)); if(e<best){best=e;idx=i;}});
+  const mid=(cogs.length-1)/2, off=Math.abs(idx-mid);
+  const cruiseCad=(need.speed/3.6)/((big/cogs[idx])*need.circ)*60;
+  // écart entre ta cadence réelle et la cadence sur ce pignon : plus il est petit, mieux le braquet tombe
+  const cadErr=Math.abs(cruiseCad-need.cad); score-=cadErr*0.5;
+  // rendement : à ratio égal, un couple plateau/pignon plus grand articule moins la chaîne (≈ 1–2 W)
+  score+=Math.max(0,cogs[idx]-14)*0.4;
+  // marge au-dessus de la croisière : pignons plus petits disponibles pour faux-plats descendants / vent dans le dos
+  const headroom=idx, vTop=kmhFor(high,need.cad+20,need.circ);
+  if(headroom<2){ score-=(2-headroom)*8; bad.push(`${headroom===0?"Aucun":"Un seul"} pignon au-dessus de la croisière : tu moulines dès un faux-plat descendant (${vTop.toFixed(0)} km/h max à ${need.cad+20} rpm)`); }
+  else { if(headroom<3) score-=3; why.push(`${headroom} pignons au-dessus de la croisière, jusqu’à ${vTop.toFixed(0)} km/h à ${need.cad+20} rpm`); }
+  // ligne de chaîne : c’est la vitesse moyenne qui choisit le grand plateau → pénalité quadratique dès qu’on quitte le milieu de cassette
+  score-=1.5*off*off;
+  if(off>2.5){ bad.push(`Croisière sur ${big}×${cogs[idx]} : chaîne croisée (${idx<mid?"pignon trop petit, grand plateau trop petit":"pignon trop grand, grand plateau trop grand"})`); }
+  else why.push(`Croisière ${need.speed} km/h sur ${big}×${cogs[idx]} à ${cruiseCad.toFixed(0)} rpm${off<=1.5?", chaîne droite":""}`);
+  const up=cogs[idx+1]?cogs[idx+1]/cogs[idx]-1:0, dn=cogs[idx-1]?cogs[idx]/cogs[idx-1]-1:0;
+  const stepPct=((up+dn)/((up&&dn)?2:1))*100;
+  const stepRpm=cruiseCad*stepPct/100;
+  // finesse des sauts : continue (6 % = 1 dent sur un 16, c’est le plancher physique)
+  score-=(stepPct-6)*1.5;
+  if(stepPct>9) bad.push(`Sauts de ${stepPct.toFixed(0)} % autour de la croisière, ≈ ${stepRpm.toFixed(0)} rpm par clic`);
+  else why.push(`Sauts de ${stepPct.toFixed(0)} % autour de la croisière, ≈ ${stepRpm.toFixed(0)} rpm par clic`);
+  if(cfg.type==="1x"){
+    const comfy=off<=1.5&&climbLoss<=8&&cadRes>=need.cad-20&&footroom>=4;
+    if(big<=cfg.stockMax){ score-=8; bad.push(`Un double catalogue existe en ${big} : même grand plateau, petit plateau en réserve gratuite — le mono n’apporte rien ici`); }
+    else if(disc==="tri"&&comfy){score+=2; why.push(`Mono plateau : ${big} en double passerait hors spec FD, et la plage suffit`);}
+    else if(disc==="tri") why.push("Mono plateau : aéro, mais la plage est tendue pour ce parcours");
+    if(disc==="route"){score-=8; bad.push("Mono plateau en peloton : les sauts de cadence coûtent dans les relances");}
+  }
+  if(cfg.type==="2x"&&cfg.over>0){ score-=cfg.over*cfg.over*0.75; bad.push(`Plateau ${big} : ${cfg.over} dent${cfg.over>1?"s":""} au-dessus du max officiel du dérailleur avant (${need.fdMax}) — ${cfg.over<=2?"passe généralement, FD monté au max de la patte":"risqué, surtout hors cadre CLM/tri"}`); }
+  else if(cfg.type==="2x"&&big>=56) why.push(`Plateau ${big} : dans la spec du FD, mais vérifie le débattement du braze-on`);
+  if(cfg.type==="2x"&&big<cfg.subMin){ score-=6; why.push(`${big}/${small} : sous-compact, hors gamme route de la marque (pédalier GRX / Rotor / aftermarket) — un ${big+4}/${small+4} fait presque pareil avec le pédalier d’origine`); }
+  return {...cfg,score,why,bad,low,high,cadClimb,cadRes,headroom,footroom,cb,vTop,idx,cruiseCad,stepPct,stepRpm};
+}
+function needsFor(v){
+  return { circ:v.circ, speed:v.speed, cad:v.cad, cadMin:v.cad-20, grade:v.grade, ramp:v.ramp,
+    cruise:ratioFor(v.speed,v.cad,v.circ), climbV:climbSpeed(v.ftp*v.pf, v.weight+9, v.grade, v.cda), climbResV:climbSpeed(v.ftp*v.pf, v.weight+9, v.ramp, v.cda), ftpW:Math.round(v.ftp*v.pf) };
+}
+const rank=(cfgs,need,disc)=> cfgs.map(c=>evalConfig(c,need,disc)).sort((a,b)=>(b.score-a.score)||(a.cogs[a.cogs.length-1]-b.cogs[b.cogs.length-1])||(a.rings[0]-b.rings[0]));
+
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+const radio=n=>document.querySelector(`input[name=${n}]:checked`).value;
+let gpxData=null;
+
+document.querySelectorAll("input[name=prof]").forEach(r=>r.addEventListener("change",()=>{ if(!gpxData||!gpxData.hasEle){$("grade").value=PROF[r.value].grade;$("ramp").value=PROF[r.value].ramp;} }));
+
+const drop=$("drop");
+drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("on")});
+drop.addEventListener("dragleave",()=>drop.classList.remove("on"));
+drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("on");loadGPX(e.dataTransfer.files[0]);});
+$("gpx").addEventListener("change",e=>loadGPX(e.target.files[0]));
+function loadGPX(file){
+  if(!file) return;
+  file.text().then(t=>{
+    const box=$("gpxbox"); box.style.display="block";
+    try{ gpxData=parseGPX(t); }catch(err){ gpxData=null; box.innerHTML=`<div class="g-head"><b>GPX illisible</b><span>${err.message}</span></div>`; return; }
+    const g=gpxData;
+    const prof=g.dplus/(g.dist/1000)<8?"plat":g.dplus/(g.dist/1000)<15?"vallonne":"montagne";
+    if(g.hasEle){ document.querySelector(`input[name=prof][value=${prof}]`).checked=true; $("ramp").value=Math.max(1,Math.round(g.maxGrade*2)/2); $("grade").value=Math.max(0.5,Math.round(g.maxGrade2k*2)/2); }
+    if(g.avg){ $("speed").value=g.avg.toFixed(1); }
+    if(g.cad){ $("cad").value=Math.round(g.cad); }
+    const kind=g.hasT?"Activité passée":"Tracé de parcours";
+    const filled=[ g.hasEle&&"pente soutenue + rampe", g.avg&&"vitesse moyenne", g.cad&&"cadence" ].filter(Boolean).join(", ");
+    box.innerHTML=`<div class="g-head"><b>${kind}</b><span>${file.name} · ${(g.dist/1000).toFixed(1)} km${g.hasEle?" · "+Math.round(g.dplus)+" m D+":""}</span></div>
+      ${profileSVG(g.profile)}
+      <div class="g-stats">
+        <div class="stat"><div class="s-label">Soutenue 2 km</div><div class="s-value">${g.hasEle?g.maxGrade2k.toFixed(1)+'<span class="s-unit">%</span>':"—"}</div></div>
+        <div class="stat"><div class="s-label">Rampe 500 m</div><div class="s-value">${g.hasEle?g.maxGrade.toFixed(1)+'<span class="s-unit">%</span>':"—"}</div></div>
+        <div class="stat"><div class="s-label">Vitesse moy.</div><div class="s-value">${g.avg?g.avg.toFixed(1)+'<span class="s-unit">km/h</span>':"—"}</div></div>
+        <div class="stat"><div class="s-label">Cadence moy.</div><div class="s-value">${g.cad?g.cad.toFixed(0)+'<span class="s-unit">rpm</span>':"—"}</div></div>
+      </div>
+      <p class="hint">${filled?"Pré-rempli : "+filled+". Les champs restent modifiables.":"Aucune donnée exploitable dans ce fichier."}</p>`;
+    drop.textContent="GPX chargé — dépose-en un autre pour changer";
+    compute();
+  });
+}
+
+function compute(){
+  const disc=radio("disc"), group=$("group").value, G=GROUPS[group];
+  $("limits").textContent=`${G.name} : dérailleur avant ${G.fdMax}T max officiel, cassette ${G.rdMax}T max${G.note?" · "+G.note:""}`;
+  const base={ circ:+$("tire").value, weight:+$("weight").value, ftp:+$("ftp").value, speed:+$("speed").value, cad:+$("cad").value, cda:CDA[radio("aero")], pf:0.95 };
+  $("cdahint").textContent=`${AERO_LABEL[radio("aero")]} · CdA retenu ${base.cda.toFixed(2)} m² sur le plat`;
+  $("cadhint").textContent=`Cadence mini tolérée en bosse : ${base.cad-20} rpm (moyenne − 20)`;
+  if(!(base.speed>0&&base.cad>0&&base.ftp>0&&base.weight>0)) return;
+  const trainKey=radio("train"), grade=+$("grade").value, ramp=Math.max(+$("ramp").value,grade);
+  const race={...needsFor({...base, grade, ramp}),fdMax:G.fdMax};
+  const train={...needsFor({...base, grade:Math.max(grade,TRAIN[trainKey].grade), ramp:Math.max(ramp,TRAIN[trainKey].ramp)}),fdMax:G.fdMax};
+  const cfgs=buildConfigs(group, radio("prof")==="montagne"), cfgsTrain=buildConfigs(group, radio("prof")==="montagne"||trainKey==="montagne");
+  render({disc,group,race,train,rRace:rank(cfgs,race,disc),rTrain:rank(cfgsTrain,train,"route")});
+}
+$("form").addEventListener("input",compute);
+$("form").addEventListener("change",compute);
+$("form").addEventListener("submit",e=>e.preventDefault());
+
+const name=c=>c.rings.join("/");
+const typeLabel=c=>c.type==="1x"?"mono plateau":"double plateau";
+const typeShort=c=>c.type==="1x"?"mono":"double";
+function render(s){
+  const pick=s.rRace[0], need=s.race, list=s.rRace;
+  const bigTxt=pick.rings.length===2?`${pick.rings[0]}<span class="colon">/</span>${pick.rings[1]}`:`<span class="colon">mono</span> ${pick.rings[0]}`;
+  let html=`
+  <div>
+    <div class="result-label"><span>Setup course</span><span class="race-tag">${GROUPS[s.group].name} · ${typeLabel(pick)}${pick.aft?" · aftermarket":""}${pick.over?" · hors spec FD":""}</span></div>
+    <div class="time-xl" style="margin-top:14px">${bigTxt}</div>
+    <div class="cass-line"><span>cassette <b>${pick.cassName}</b></span><span>score <b>${Math.max(0,pick.score).toFixed(0)}</b></span></div>
+  </div>
+  <div class="divider"></div>
+  <div class="stats">
+    <div class="stat ${pick.cadClimb<need.cadMin||pick.cadRes<need.cad-30?"bad":""}"><div class="s-label">Bosse ${need.grade} %</div><div class="s-value">${pick.cb.r}×${pick.cb.cg}</div><div class="s-sub">${(need.climbV*3.6).toFixed(1)} km/h à ${need.ftpW} W, ${need.cad} rpm · rampe ${need.ramp} % : ${pick.cadRes.toFixed(0)} rpm sur ${pick.rings[pick.rings.length-1]}×${pick.cogs[pick.cogs.length-1]}</div></div>
+    <div class="stat"><div class="s-label">Croisière</div><div class="s-value">${pick.rings[0]}×${pick.cogs[pick.idx]}</div><div class="s-sub">${need.speed} km/h à ${pick.cruiseCad.toFixed(0)} rpm</div></div>
+    <div class="stat ${pick.headroom<2?"bad":""}"><div class="s-label">Marge au-dessus</div><div class="s-value">${pick.headroom}<span class="s-unit">pignons</span></div><div class="s-sub">${pick.vTop.toFixed(0)} km/h max à ${need.cad+20} rpm</div></div>
+    <div class="stat ${pick.footroom<2?"bad":""}"><div class="s-label">Marge en dessous</div><div class="s-value">${pick.footroom}<span class="s-unit">pignons</span></div><div class="s-sub">jusqu’à ${pick.rings[pick.rings.length-1]}×${pick.cogs[pick.cogs.length-1]}</div></div>
+    <div class="stat"><div class="s-label">Saut par clic</div><div class="s-value">${pick.stepPct.toFixed(0)}<span class="s-unit">%</span></div><div class="s-sub">≈ ${pick.stepRpm.toFixed(0)} rpm autour de la croisière</div></div>
+  </div>
+  <ul class="notes">${pick.bad.map(w=>`<li class="bad">${w}</li>`).join("")}${pick.why.map(w=>`<li>${w}</li>`).join("")}</ul>
+  <div class="divider"></div>
+  <div><div class="sec-title">Braquets</div>${chart(pick,need)}</div>
+  <div class="divider"></div>
+  <div><div class="sec-title">Classement</div><table class="alt"><thead><tr><th>Plateaux</th><th>Cassette</th><th class="n">Bosse</th><th class="n">Croisière</th><th class="n">Marge ↑</th><th class="n">Marge ↓</th><th class="n">Score</th></tr></thead><tbody>`;
+  // une ligne par config de plateaux : meilleure cassette en ligne, les autres en mention
+  const grouped=[]; const seen=new Map();
+  list.forEach(c=>{ const k=c.type+name(c); if(!seen.has(k)){ seen.set(k,grouped.length); grouped.push({...c,others:[]}); } else grouped[seen.get(k)].others.push(c); });
+  grouped.slice(0,8).forEach((c,i)=>{ html+=`<tr class="${i===0?"pick":""}"><td>${name(c)}<span class="tg">${typeShort(c)}${c.aft?" · am":""}${c.over?" · +"+c.over+" FD":""}</span></td><td>${c.cassName}${c.others.length?`<span class="tg">ou ${c.others.slice(0,2).map(o=>o.cassName+" ("+Math.max(0,o.score).toFixed(0)+")").join(", ")}</span>`:""}</td><td class="n">${c.cb.r}×${c.cb.cg}</td><td class="n">${c.rings[0]}×${c.cogs[c.idx]}</td><td class="n">${c.headroom}</td><td class="n">${c.footroom}</td><td class="n">${Math.max(0,c.score).toFixed(0)}</td></tr>`; });
+  html+=`</tbody></table></div>
+  <div class="divider"></div>
+  <div class="strat"><div class="sec-title">Course / entraînement</div>`;
+  const tr=s.rTrain[0];
+  html+=`<div class="split"><div><div class="s-label lbl">Course</div><div class="s-value">${name(pick)} · ${pick.cassName}</div></div><div><div class="s-label lbl">Entraînement</div><div class="s-value">${name(tr)} · ${tr.cassName}</div></div></div>`;
+  if(name(tr)===name(pick)&&tr.cassName===pick.cassName) html+=`<p>Même setup pour les deux : ton terrain d’entraînement ne demande rien de plus que ta course.</p>`;
+  else if(name(tr)===name(pick)) html+=`<p>Mêmes plateaux, tu ne changes que la cassette avant la course (${tr.cassName} → ${pick.cassName}). Vérifie la longueur de chaîne si l’écart de grand pignon dépasse 4 dents.</p>`;
+  else { const alt=s.rRace.find(c=>name(c)===name(tr)); html+=`<p>Plateaux différents. Soit deux setups complets (${pick.type==="1x"?"pédalier mono plateau "+name(pick)+" dédié course, ou second vélo":"plateaux "+name(pick)+" en course"}, ${name(tr)} à l’entraînement, une chaîne par setup), soit tu gardes <b>${name(tr)}</b> partout et tu changes seulement la cassette en course : <b>${alt?alt.cassName:pick.cassName}</b>${alt?" (score "+alt.score.toFixed(0)+" vs "+pick.score.toFixed(0)+" pour l’idéal)":""}.</p>`; }
+  html+=`</div>`;
+  $("out").innerHTML=html;
+}
+
+function chart(c,need){
+  const W=640, rowH=15, pad={l:52,r:10,t:40,b:20}, rows=[];
+  c.rings.forEach(r=>c.cogs.forEach(cg=>rows.push({r,cg,lo:kmhFor(r/cg,need.cad-20,need.circ),hi:kmhFor(r/cg,need.cad+20,need.circ)})));
+  const H=pad.t+rows.length*rowH+pad.b;
+  const vmax=Math.max(...rows.map(r=>r.hi))*1.03;
+  const x=v=>pad.l+v/vmax*(W-pad.l-pad.r);
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Plage de vitesse de chaque braquet">`;
+  for(let v=0;v<=vmax;v+=10) s+=`<line x1="${x(v)}" y1="${pad.t-4}" x2="${x(v)}" y2="${H-pad.b}" stroke="var(--line-2)"/><text x="${x(v)}" y="${H-6}" font-size="9" fill="var(--mute)" text-anchor="middle">${v}</text>`;
+  rows.forEach((row,i)=>{ const y=pad.t+i*rowH, onBig=row.r===c.rings[0], isCruise=onBig&&row.cg===c.cogs[c.idx], isClimb=row.r===c.cb.r&&row.cg===c.cb.cg;
+    s+=`<text x="${pad.l-8}" y="${y+rowH/2+3}" font-size="9" text-anchor="end" fill="${isCruise||isClimb?"var(--ink)":"var(--mute)"}" font-weight="${isCruise||isClimb?500:400}">${row.r}×${row.cg}</text>`;
+    s+=`<rect x="${x(row.lo)}" y="${y+3}" width="${Math.max(1,x(row.hi)-x(row.lo))}" height="${rowH-6}" fill="${isCruise?"var(--ink)":isClimb?"var(--mute)":onBig?"var(--fill)":"var(--line)"}"/>`;
+  });
+  // repères sur deux niveaux pour que les libellés ne se chevauchent pas
+  const mark=(v,label,level)=>`<line x1="${x(v)}" y1="${pad.t-4}" x2="${x(v)}" y2="${H-pad.b}" stroke="var(--ink)" stroke-width="1" stroke-dasharray="2 3"/><text x="${x(v)}" y="${pad.t-10-level*12}" font-size="9" fill="var(--ink)" text-anchor="middle">${label}</text>`;
+  const marks=[[need.climbResV*3.6,`rampe ${need.ramp}%`],[need.climbV*3.6,`bosse ${need.grade}%`],[need.speed,"croisière"]].sort((a,b)=>a[0]-b[0]);
+  let lastX=-1e9, level=0;
+  marks.forEach(([v,l])=>{ level=(x(v)-lastX<70)?1-level:0; s+=mark(v,l,level); lastX=x(v); });
+  s+=`</svg><p class="hint">Barre blanche : croisière. Barre grise : braquet de bosse à ${need.cad} rpm. Chaque barre : vitesses couvertes entre ${need.cad-20} et ${need.cad+20} rpm. Un repère hors de toute barre = braquet manquant.</p>`;
+  return s;
+}
+compute();
+</script>
+</body>
+</html>
