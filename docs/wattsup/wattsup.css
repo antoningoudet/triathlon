@@ -1,0 +1,138 @@
+/* Design system WattsUp pour les outils (Time Goal, Chainring) — miroir de src/constants/theme.ts
+ * et de site/public/style.css du repo WattsUp : sombre, neutres gris sans teinte, un seul accent
+ * (le volt, ≤ 10 % de l'écran), titres Archivo Condensed en majuscules, texte Inter, pas d'ombre. */
+@font-face {
+  font-family: 'Archivo Condensed';
+  src: url('archivo-condensed-800.woff') format('woff');
+  font-weight: 700 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --volt: #c9f230;
+  --on-volt: #141414;
+  --on-volt-mute: rgba(20, 20, 20, 0.62);
+  --bg: #0f0f0f;
+  --bg-2: #1a1a1a;
+  --bg-3: #262626;
+  --bg-4: #333333;
+  --border: #232323;
+  --border-2: #2e2e2e;
+  --text: #f2f2f2;
+  --soft: #c4c4c4;
+  --muted: #8e8e8e;
+  --muted-2: #5c5c5c;
+  --danger: #ff6b5b;
+  --display: 'Archivo Condensed', 'Arial Narrow', sans-serif;
+  --body: 'Inter', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { max-width: 100%; overflow-x: hidden; }
+@supports (overflow-x: clip) { html, body { overflow-x: clip; } }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'tnum';
+}
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+
+.page { max-width: 1240px; margin: 0 auto; padding: 0 32px 48px; }
+@media (max-width: 760px) { .page { padding: 0 16px 40px; } }
+
+/* ---------- En-tête commun ---------- */
+.wu-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 22px 0;
+}
+.wu-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; min-width: 0; }
+.wu-brand small { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.wu-logo {
+  display: inline-block; flex: none; height: 16px; aspect-ratio: 5043 / 753;
+  background: currentColor; color: var(--text);
+  -webkit-mask: url('logo.svg') center / contain no-repeat; mask: url('logo.svg') center / contain no-repeat;
+}
+.wu-tools { display: flex; gap: 4px; background: var(--bg-2); border-radius: 999px; padding: 4px; }
+.wu-tools a {
+  font-size: 13px; font-weight: 500; text-decoration: none; color: var(--muted);
+  padding: 7px 14px; border-radius: 999px; white-space: nowrap;
+}
+.wu-tools a:hover { color: var(--text); }
+.wu-tools a.on { background: var(--bg-4); color: var(--text); }
+@media (max-width: 520px) { .wu-brand small { display: none; } .wu-tools a { padding: 7px 11px; } }
+
+/* ---------- Typo ---------- */
+.wu-h1, .wu-cond, .wu-cta-title {
+  font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: -0.005em;
+}
+.wu-h1 { font-size: clamp(52px, 8vw, 104px); line-height: 0.9; }
+.wu-h1 em { font-style: normal; color: var(--volt); }
+.wu-lede { font-size: 16px; color: var(--soft); max-width: 34em; }
+.wu-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+
+/* étiquette biseautée, comme le format d'une course dans l'app */
+.wu-fmt {
+  display: inline-block; font-family: var(--display); font-weight: 800; font-size: 14px; line-height: 1.3;
+  text-transform: uppercase; letter-spacing: 0.01em; white-space: nowrap;
+  background: var(--bg-3); color: var(--text); padding: 1px 10px 0;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+.wu-fmt.volt { background: var(--volt); color: var(--on-volt); }
+
+/* ---------- Boutons ---------- */
+.wu-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  font-weight: 600; font-size: 15px; text-decoration: none; cursor: pointer;
+  padding: 14px 22px; border-radius: 999px; border: 1px solid transparent;
+  background: var(--volt); color: var(--on-volt); transition: transform 0.15s ease;
+}
+.wu-btn:hover { transform: translateY(-1px); }
+.wu-btn.sm { padding: 9px 16px; font-size: 14px; }
+.wu-btn.ghost { background: none; border-color: var(--border-2); color: var(--text); }
+.wu-btn.ghost:hover { background: var(--bg-2); }
+.wu-link { font-size: 14px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.wu-link:hover { color: var(--text); }
+
+/* ---------- Encart vers WattsUp ---------- */
+.wu-cta {
+  background: var(--bg-2); border: 1px solid var(--border-2); border-radius: var(--r-lg);
+  padding: 22px; display: flex; flex-direction: column; gap: 16px;
+}
+.wu-cta-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.wu-cta-top .wu-logo { height: 13px; }
+.wu-cta-row { display: flex; gap: 22px; align-items: flex-end; justify-content: space-between; }
+.wu-cta-row > div:first-child { min-width: 0; }
+.wu-cta-title { font-size: 34px; line-height: 0.95; }
+.wu-cta-body { font-size: 14px; color: var(--soft); margin-top: 8px; max-width: 40em; }
+.wu-cta-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 18px; }
+.wu-qr-box { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; }
+.wu-qr-box figcaption { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.wu-qr { width: 96px; height: 96px; border-radius: var(--r-sm); overflow: hidden; background: var(--bg-3); flex: none; }
+.wu-qr svg { width: 100%; height: 100%; display: block; }
+@media (max-width: 1000px) and (min-width: 761px) { .wu-qr-box { display: none; } }
+
+/* ---------- Pied de page ---------- */
+.wu-foot {
+  margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap;
+  font-size: 12px; color: var(--muted);
+}
+.wu-foot a { text-decoration: none; }
+.wu-foot a:hover { color: var(--text); }
+.wu-foot .wu-made { display: inline-flex; align-items: center; gap: 8px; }
+.wu-foot .wu-made .wu-logo { height: 10px; color: var(--muted); }
+.wu-foot .wu-made:hover .wu-logo { color: var(--text); }

@@ -1,963 +1,358 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Triathlon Time Goal</title>
-  <meta name="description" content="Set your race goals — a minimal triathlon finish time calculator.">
-  <meta property="og:title" content="Triathlon Time Goal">
-  <meta property="og:description" content="Set your race goals — a minimal triathlon finish time calculator.">
-  <meta property="og:type" content="website">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Triathlon Time Goal</title>
+<meta name="description" content="Set your race goals — a minimal triathlon finish time calculator. Free tool by WattsUp.">
+<meta property="og:title" content="Triathlon Time Goal">
+<meta property="og:description" content="Set your race goals — a minimal triathlon finish time calculator. Free tool by WattsUp.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0F0F0F">
+<link rel="icon" type="image/png" href="https://wattsup.club/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="wattsup/archivo-condensed-800.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="wattsup/wattsup.css">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@300;400;500;600&display=swap');
+  /* ─── Intro ─── */
+  .intro { padding: 40px 0 36px; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end; }
+  .intro .wu-lede { max-width: 25em; padding-bottom: 8px; }
+  @media (max-width: 860px) { .intro { grid-template-columns: 1fr; gap: 18px; padding: 24px 0 28px; } }
 
-  :root {
-    --bg: #FAFAF7;          /* paper */
-    --bg-inv: #0E0E0C;      /* ink */
-    --ink: #111111;
-    --mute: #8A8A85;
-    --mute-2: #BEBEB8;
-    --line: #E6E6E0;
-    --line-2: #F0F0EA;
-    --focus: #111111;
-
-    --font: 'Geist', -apple-system, 'Helvetica Neue', Helvetica, sans-serif;
-    --mono: 'Geist Mono', 'SF Mono', Menlo, monospace;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--font);
-    font-size: 14px;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-    font-feature-settings: "ss01", "cv11";
-  }
-
-  /* ─── Layout ─────────────────────────────────────── */
-  .page {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 28px 40px 48px;
-  }
-  @media (max-width: 760px) {
-    .page { padding: 20px 20px 40px; }
-  }
-
-  /* ─── Header ─────────────────────────────────────── */
-  .head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--line);
-  }
-  .head .h-title {
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: -0.005em;
-  }
-  .head .h-title .dot {
-    display: inline-block;
-    width: 6px; height: 6px;
-    background: var(--ink);
-    border-radius: 50%;
-    margin-right: 10px;
-    vertical-align: middle;
-    transform: translateY(-1px);
-  }
-  .head .h-meta {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--mute);
-    display: flex;
-    gap: 20px;
-  }
-  @media (max-width: 600px) { .head .h-meta span:nth-child(1) { display: none; } }
-
-  /* ─── Intro ──────────────────────────────────────── */
-  .intro {
-    padding: 80px 0 64px;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 40px;
-    align-items: end;
-    border-bottom: 1px solid var(--line);
-  }
-  @media (max-width: 760px) {
-    .intro { grid-template-columns: 1fr; padding: 48px 0 32px; }
-  }
-  .intro h1 {
-    font-size: clamp(42px, 7vw, 96px);
-    font-weight: 400;
-    line-height: 0.95;
-    letter-spacing: -0.035em;
-  }
-  .intro h1 .light { color: var(--mute-2); font-weight: 300; }
-  .intro .i-caption {
-    font-size: 13px;
-    color: var(--mute);
-    max-width: 280px;
-    line-height: 1.55;
-    padding-bottom: 10px;
-  }
-  .intro .i-caption b {
-    display: block;
-    color: var(--ink);
-    font-weight: 500;
-    margin-bottom: 6px;
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  /* ─── Tabs ───────────────────────────────────────── */
-  .tabs-wrap {
-    padding: 20px 0;
-    border-bottom: 1px solid var(--line);
-    display: flex;
-    align-items: stretch;
-    gap: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
+  /* ─── Objectifs enregistrés ─── */
+  .tabs-wrap { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 24px; }
   .tabs-wrap::-webkit-scrollbar { display: none; }
-
+  .tabs-wrap .wu-label { flex: none; margin-right: 6px; }
   .tab {
-    flex: 0 0 auto;
-    padding: 10px 20px;
-    background: transparent;
-    border: 1px solid var(--line);
-    border-right: none;
-    font-family: var(--font);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: -0.005em;
-    color: var(--ink);
-    cursor: pointer;
-    transition: all 0.18s ease;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    align-items: flex-start;
-    min-width: 120px;
-    text-align: left;
-    position: relative;
+    flex: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    background: var(--bg-2); border: 1px solid var(--border-2); border-radius: 999px;
+    padding: 8px 10px 8px 16px; font-size: 14px; font-weight: 500; color: var(--soft);
   }
-  .tab:last-of-type { border-right: 1px solid var(--line); }
-  .tab .tab-sub {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--mute);
-    letter-spacing: 0;
-    text-transform: none;
-    font-weight: 400;
-  }
-  .tab:hover { background: var(--line-2); }
-  .tab.active {
-    background: var(--bg-inv);
-    color: var(--bg);
-    border-color: var(--bg-inv);
-  }
-  .tab.active .tab-sub { color: var(--mute-2); }
-  .tab.active + .tab { border-left: none; }
-
+  .tab:hover { color: var(--text); }
+  .tab.active { background: var(--text); border-color: var(--text); color: var(--on-volt); }
   .tab .del {
-    position: absolute;
-    top: 50%; right: 6px;
-    transform: translateY(-50%);
-    width: 18px; height: 18px;
-    border: none;
-    background: transparent;
-    color: var(--mute);
-    cursor: pointer;
-    opacity: 0;
-    transition: opacity 0.15s;
-    font-size: 14px;
-    line-height: 1;
-    padding: 0;
-    border-radius: 50%;
+    width: 20px; height: 20px; border-radius: 50%; border: 0; background: var(--bg-3); color: var(--muted);
+    cursor: pointer; font-size: 13px; line-height: 1; display: grid; place-items: center;
   }
-  .tab.custom:hover .del { opacity: 1; }
-  .tab .del:hover { background: var(--line); color: var(--ink); }
-  .tab.active .del { color: var(--mute-2); }
-  .tab.active .del:hover { background: rgba(255,255,255,0.1); color: var(--bg); }
+  .tab.active .del { background: rgba(20,20,20,.12); color: var(--on-volt-mute); }
 
-  /* ─── Main grid ──────────────────────────────────── */
-  .main {
-    display: grid;
-    grid-template-columns: 1.25fr 1fr;
-    grid-template-areas:
-      "legs   result"
-      "save   save";
-    column-gap: 56px;
-    row-gap: 48px;
-    padding: 48px 0 0;
-  }
+  /* ─── Grille ─── */
+  .main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "legs side" "save side"; gap: 16px 32px; align-items: start; }
   .main > .legs { grid-area: legs; }
-  .main > .result { grid-area: result; }
   .main > .save-block { grid-area: save; }
-  @media (max-width: 900px) {
-    .main {
-      display: flex;
-      flex-direction: column;
-      gap: 40px;
-    }
-    /* HTML order: legs → save → result */
-  }
+  .main > .side { grid-area: side; position: sticky; top: 20px; display: grid; gap: 16px; }
+  @media (max-width: 960px) { .main { display: flex; flex-direction: column; gap: 16px; } .main > .side { position: static; } }
 
-  /* ─── Legs ───────────────────────────────────────── */
-  .leg {
-    padding: 22px 0;
-    border-top: 1px solid var(--line);
-    display: grid;
-    grid-template-columns: 40px 1fr auto;
-    gap: 24px;
-    align-items: start;
-  }
-  .leg:last-child { border-bottom: 1px solid var(--line); }
-  .leg-num {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--mute-2);
-    padding-top: 4px;
-  }
-  .leg-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 14px;
-  }
-  .leg-name {
-    font-size: 24px;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-  }
-  .leg-sub {
-    font-size: 11px;
-    color: var(--mute);
-    font-family: var(--mono);
-  }
-
-  .fields {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-  }
-  .leg.transition .fields { grid-template-columns: 1fr; max-width: 50%; }
-  @media (max-width: 600px) {
-    .leg.transition .fields { max-width: 100%; }
-  }
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .field label {
-    font-size: 10px;
-    color: var(--mute);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    font-weight: 500;
-  }
-  .field .input-row {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    padding: 4px 0;
-    border-bottom: 1px solid var(--line);
-    transition: border-color 0.15s;
-  }
-  .field:focus-within .input-row { border-bottom-color: var(--ink); }
-  .field input {
-    background: transparent;
-    border: none;
-    outline: none;
-    font-family: var(--mono);
-    font-size: 20px;
-    font-weight: 500;
-    color: var(--ink);
-    width: 100%;
-    min-width: 0;
-    letter-spacing: -0.01em;
-  }
-  .field input::-webkit-outer-spin-button,
-  .field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  .field input[type=number] { -moz-appearance: textfield; }
-  .field .unit {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--mute);
-    white-space: nowrap;
-  }
-  .field .sep-colon {
-    font-family: var(--mono);
-    font-size: 20px;
-    color: var(--mute-2);
-  }
-
-  .leg-time {
-    font-family: var(--mono);
-    font-size: 13px;
-    color: var(--ink);
-    font-weight: 500;
-    text-align: right;
-    white-space: nowrap;
-    padding-top: 4px;
-  }
-  .leg-time .lt-min {
-    display: block;
-    font-size: 10px;
-    color: var(--mute);
-    margin-top: 2px;
-    font-weight: 400;
-  }
-
-  .leg.transition .leg-name {
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--mute);
-  }
-
-  /* ─── Result ─────────────────────────────────────── */
-  .result {
-    position: sticky;
-    top: 24px;
-    align-self: start;
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
-  }
-  @media (max-width: 900px) {
-    .result {
-      position: static;
-      align-self: stretch;
-      width: 100%;
-    }
-  }
-
-  .result-label {
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--mute);
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-  }
-  .result-label .race-tag {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--ink);
-    text-transform: none;
-    letter-spacing: 0;
-    font-weight: 500;
-  }
-
-  .time-xl {
-    font-family: var(--font);
-    font-weight: 300;
-    font-size: clamp(72px, 12vw, 144px);
-    line-height: 0.85;
-    letter-spacing: -0.05em;
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" on, "lnum" on, "ss01";
-    color: var(--ink);
-  }
-  .time-xl .colon {
-    color: var(--mute-2);
-    font-weight: 300;
-  }
-
-  .divider {
-    height: 1px;
-    background: var(--line);
-  }
-
-  .stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px 32px;
-  }
-  .stat .s-label {
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--mute);
-    margin-bottom: 6px;
-    font-weight: 500;
-  }
-  .stat .s-value {
-    font-family: var(--mono);
-    font-size: 18px;
-    font-weight: 500;
-    color: var(--ink);
-  }
-  .stat .s-unit { color: var(--mute); margin-left: 3px; font-size: 12px; }
-
-  /* Breakdown */
-  .breakdown-title {
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--mute);
-    font-weight: 500;
-    margin-bottom: 12px;
-  }
-  .bar-track {
-    display: flex;
-    height: 4px;
-    background: var(--line-2);
-    margin-bottom: 20px;
-  }
-  .bar-seg { transition: width 0.4s cubic-bezier(.4,0,.2,1); }
-  .bar-seg.s1 { background: #0E0E0C; }
-  .bar-seg.s2 { background: #6B6B66; }
-  .bar-seg.s3 { background: #2A2A26; }
-  .bar-seg.s4 { background: #6B6B66; }
-  .bar-seg.s5 { background: #444440; }
-
-  .legend {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-  .leg-row {
-    display: grid;
-    grid-template-columns: 14px 1fr auto auto;
-    gap: 12px;
-    align-items: center;
-    padding: 8px 0;
-    border-top: 1px solid var(--line-2);
-    font-size: 12px;
-  }
-  .leg-row:first-child { border-top: none; }
-  .leg-row .dot {
-    width: 8px; height: 8px;
-  }
-  .leg-row .r-label { font-weight: 500; }
-  .leg-row .r-pct {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--mute);
-    min-width: 44px;
-    text-align: right;
-  }
-  .leg-row .r-time {
-    font-family: var(--mono);
-    font-size: 12px;
-    font-weight: 500;
-    min-width: 64px;
-    text-align: right;
-  }
-
-  /* ─── Formats row ─────────────────────────────────── */
-  .formats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 32px;
-    padding-bottom: 28px;
-    border-bottom: 1px solid var(--line);
-  }
-  .formats .formats-label {
-    flex: 0 0 100%;
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--mute);
-    font-weight: 500;
-    margin-bottom: 4px;
-  }
+  /* ─── Format ─── */
+  .formats { display: grid; gap: 10px; margin-bottom: 16px; }
+  .format-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 560px) { .format-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .format-btn {
-    flex: 0 0 auto;
-    padding: 8px 14px;
-    background: transparent;
-    border: 1px solid var(--line);
-    font-family: var(--font);
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--ink);
-    cursor: pointer;
-    transition: all 0.18s ease;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    align-items: flex-start;
-    text-align: left;
+    display: grid; gap: 2px; text-align: left; cursor: pointer;
+    background: var(--bg-2); border: 1px solid var(--border-2); border-radius: var(--r-md); padding: 10px 12px;
   }
-  .format-btn .format-dist {
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--mute);
-    font-weight: 400;
-  }
-  .format-btn:hover { border-color: var(--ink); }
-  .format-btn.active {
-    background: var(--bg-inv);
-    color: var(--bg);
-    border-color: var(--bg-inv);
-  }
-  .format-btn.active .format-dist { color: var(--mute-2); }
-  .formats-hint {
-    flex: 0 0 100%;
-    font-size: 11px;
-    color: var(--mute);
-    margin-top: 4px;
-    font-style: italic;
-    letter-spacing: 0;
-  }
+  .format-btn:hover { border-color: var(--bg-4); }
+  .format-btn b { font-family: var(--display); font-weight: 800; font-size: 20px; line-height: 1; text-transform: uppercase; }
+  .format-btn span { font-size: 11px; line-height: 1.3; color: var(--muted); }
+  .format-btn.active { background: var(--volt); border-color: var(--volt); color: var(--on-volt); }
+  .format-btn.active span { color: var(--on-volt-mute); }
+  .formats-hint { font-size: 12px; color: var(--muted); }
 
-  /* ─── Save CTA (primary) ──────────────────────────── */
-  .save-block { width: 100%; }
+  /* ─── Disciplines ─── */
+  .legs { display: grid; gap: 8px; }
+  .leg { background: var(--bg-2); border-radius: var(--r-lg); padding: 18px 20px 20px; }
+  .leg-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+  .leg-num { font-family: var(--display); font-weight: 800; font-size: 15px; color: var(--muted-2); }
+  .leg-name { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1; text-transform: uppercase; }
+  .leg-sub { font-size: 13px; color: var(--muted); }
+  .leg-time { margin-left: auto; text-align: right; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .leg-time .lt-min { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: grid; gap: 6px; min-width: 0; }
+  .field label { font-size: 12px; color: var(--muted); }
+  .input-row {
+    display: flex; align-items: baseline; gap: 4px; background: var(--bg-3); border: 1px solid transparent;
+    border-radius: var(--r-md); padding: 10px 14px; transition: border-color .15s;
+  }
+  .input-row:focus-within { border-color: var(--volt); }
+  .input-row input {
+    background: transparent; border: 0; outline: 0; min-width: 0; width: 100%;
+    font-size: 22px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums;
+  }
+  .input-row input.mm { width: 2.2ch; flex: none; text-align: right; }
+  .input-row input.ss { width: 2.4ch; flex: none; }
+  .input-row .sep-colon { font-size: 22px; font-weight: 600; color: var(--muted-2); }
+  .input-row .unit { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .input-row input::-webkit-outer-spin-button, .input-row input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .input-row input[type=number] { -moz-appearance: textfield; }
+
+  /* transitions : une ligne */
+  .leg.transition { padding: 12px 14px 12px 20px; display: flex; align-items: center; gap: 12px; background: none; border: 1px solid var(--border-2); }
+  .leg.transition .leg-head { margin: 0; flex: 1; min-width: 0; }
+  .leg.transition .leg-name { font-size: 20px; }
+  .leg.transition .leg-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .leg.transition .input-row { padding: 6px 12px; width: 120px; }
+  .leg.transition .input-row input { font-size: 17px; }
+  .leg.transition .leg-time { margin: 0; width: 78px; font-size: 15px; color: var(--soft); }
+  @media (max-width: 520px) { .leg.transition .leg-time { display: none; } .leg.transition .leg-sub { display: none; } }
+
+  /* ─── Enregistrer ─── */
   .save-cta {
-    padding: 28px 32px;
-    border: 1px solid var(--bg-inv);
-    background: var(--bg-inv);
-    font-family: var(--font);
-    font-size: 17px;
-    font-weight: 500;
-    color: var(--bg);
-    cursor: pointer;
-    width: 100%;
-    text-align: left;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: all 0.18s ease;
-    letter-spacing: -0.01em;
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
+    background: none; border: 1px dashed var(--bg-4); border-radius: var(--r-lg); padding: 16px 20px; text-align: left;
   }
-  .save-cta:hover {
-    background: var(--ink);
-    transform: translateY(-1px);
-  }
-  .save-cta .cta-label { display: flex; align-items: baseline; gap: 14px; }
-  .save-cta .cta-hint {
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--mute-2);
-    font-weight: 400;
-    letter-spacing: 0;
-  }
-  .save-cta .arrow {
-    font-size: 20px;
-    color: var(--bg);
-    transition: transform 0.18s;
-  }
-  .save-cta:hover .arrow { transform: translateX(4px); }
+  .save-cta:hover { border-color: var(--muted-2); background: var(--bg-2); }
+  .save-cta b { display: block; font-size: 15px; font-weight: 600; }
+  .save-cta small { font-size: 13px; color: var(--muted); }
+  .save-cta .arrow { font-size: 18px; color: var(--muted); }
   .save-cta.hidden { display: none; }
+  .save-form { display: none; gap: 8px; background: var(--bg-2); border-radius: var(--r-lg); padding: 10px; }
+  .save-form.open { display: flex; }
+  .save-form input { flex: 1; min-width: 0; background: var(--bg-3); border: 1px solid transparent; border-radius: 999px; padding: 10px 16px; font-size: 15px; outline: 0; }
+  .save-form input:focus { border-color: var(--volt); }
+  .save-form .cancel { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0 10px; font-size: 14px; }
+  .saved-note { font-size: 13px; color: var(--muted); padding: 10px 4px 0; display: none; }
+  .saved-note.on { display: block; }
 
-  .save-form {
-    display: none;
-    border: 1px solid var(--bg-inv);
-    background: transparent;
+  /* ─── Résultat ─── */
+  .result { background: var(--bg-2); border-radius: var(--r-lg); padding: 24px; display: grid; gap: 22px; }
+  .result-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 22px; }
+  .race-tag:empty { display: none; }
+  .time-xl {
+    font-family: var(--display); font-weight: 800; font-size: clamp(76px, 9.4vw, 132px); line-height: 0.82;
+    letter-spacing: -0.01em; white-space: nowrap; font-variant-numeric: tabular-nums;
   }
-  .save-form.open { display: flex; align-items: stretch; }
-  .save-form input {
-    flex: 1;
-    border: none;
-    outline: none;
-    padding: 18px 24px;
-    font-family: var(--font);
-    font-size: 15px;
-    font-weight: 500;
-    background: transparent;
-    color: var(--ink);
-    min-width: 0;
-  }
-  .save-form input::placeholder { color: var(--mute-2); }
-  .save-form button {
-    border: none;
-    background: var(--ink);
-    color: var(--bg);
-    font-family: var(--font);
-    font-size: 13px;
-    font-weight: 500;
-    padding: 0 24px;
-    cursor: pointer;
-    letter-spacing: 0;
-  }
-  .save-form button.cancel {
-    background: transparent;
-    color: var(--mute);
-    border-left: 1px solid var(--line);
-  }
-  .save-form button.cancel:hover { color: var(--ink); }
+  .time-xl .colon { color: var(--muted-2); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { background: var(--bg); border-radius: var(--r-md); padding: 12px 14px; }
+  .stat .s-label { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .stat .s-value { font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 1; }
+  .stat .s-unit { font-family: var(--body); font-weight: 500; font-size: 13px; color: var(--muted); margin-left: 4px; }
+  .bar-track { display: flex; height: 10px; border-radius: 999px; overflow: hidden; gap: 2px; margin: 10px 0 12px; }
+  .bar-seg { height: 100%; transition: width .3s ease; }
+  .legend { display: grid; }
+  .leg-row { display: grid; grid-template-columns: 12px 1fr auto 76px; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--border); font-size: 14px; }
+  .leg-row .sw { width: 10px; height: 10px; border-radius: 3px; }
+  .leg-row .r-pct { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .leg-row .r-time { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 
-  /* Footer */
-  .foot {
-    margin-top: 60px;
-    padding-top: 20px;
-    border-top: 1px solid var(--line);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--mute);
-    letter-spacing: 0;
-  }
-  .reset-btn {
-    background: transparent;
-    border: none;
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--mute);
-    cursor: pointer;
-    padding: 0;
-    letter-spacing: 0;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    text-decoration-color: var(--line);
-    transition: color 0.15s, text-decoration-color 0.15s;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .reset-btn.visible { opacity: 1; pointer-events: auto; }
-  .reset-btn:hover { color: var(--ink); text-decoration-color: var(--ink); }
-
-  /* Reveal */
-  .fade { animation: fade 0.6s cubic-bezier(.22,1,.36,1) both; }
-  .fade.d1 { animation-delay: 0.05s; }
-  .fade.d2 { animation-delay: 0.10s; }
-  .fade.d3 { animation-delay: 0.15s; }
-  .fade.d4 { animation-delay: 0.22s; }
-  @keyframes fade {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  .reset-btn { display: none; background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+  .reset-btn.visible { display: inline; }
+  .reset-btn:hover { color: var(--text); }
 </style>
 </head>
 <body>
-
 <div class="page">
 
-  <!-- Header -->
-  <header class="head fade">
-    <div class="h-title"><span class="dot"></span>Triathlon Time Goal</div>
-    <div class="h-meta">
-      <span>Swim · Bike · Run</span>
-      <span id="date-tag"></span>
-    </div>
+  <header class="wu-top">
+    <a class="wu-brand" id="brand" href="https://wattsup.club/en/"><span class="wu-logo" aria-label="WattsUp"></span><small>Free race tools</small></a>
+    <nav class="wu-tools" aria-label="Tools">
+      <a href="./" class="on" aria-current="page">Time goal</a>
+      <a href="chainring/">Chainring</a>
+    </nav>
   </header>
 
-  <!-- Intro -->
-  <section class="intro fade d1">
-    <h1>Set your<br>race <span class="light">goals.</span></h1>
-    <div class="i-caption">
-      <b>Method</b>
-      Enter target paces per discipline. Transitions included. Model returns projected finish time and leg breakdown.
-    </div>
+  <section class="intro">
+    <h1 class="wu-h1">Set your<br>race <em>goal</em></h1>
+    <p class="wu-lede">Enter your target pace for each discipline, transitions included. You get your projected finish time and the share of every leg.</p>
   </section>
 
-  <!-- Tabs -->
-  <section class="tabs-wrap fade d2" id="tabs">
-    <!-- populated by JS -->
-  </section>
+  <section class="tabs-wrap" id="tabs"></section>
 
-  <!-- Main -->
   <main class="main">
 
-    <section class="legs fade d3">
+    <section class="legs">
+      <div class="formats" id="formats"></div>
 
-      <!-- Format selector -->
-      <div class="formats" id="formats">
-        <!-- populated by JS -->
-      </div>
-
-      <!-- SWIM -->
       <div class="leg">
-        <div class="leg-num">01</div>
-        <div class="leg-body">
-          <div class="leg-head">
-            <div class="leg-name">Swim</div>
-            <div class="leg-sub">open water</div>
+        <div class="leg-head"><span class="leg-num">01</span><h2 class="leg-name">Swim</h2><span class="leg-sub">open water</span><div class="leg-time" id="swim-time"></div></div>
+        <div class="fields">
+          <div class="field">
+            <label for="swim-min">Pace / 100 m</label>
+            <div class="input-row">
+              <input class="mm" type="number" id="swim-min" min="0" max="10" step="1" value="2" inputmode="numeric">
+              <span class="sep-colon">:</span>
+              <input class="ss" type="number" id="swim-sec" min="0" max="59" step="1" value="15" inputmode="numeric" aria-label="Seconds">
+              <span class="unit">min</span>
+            </div>
           </div>
-          <div class="fields">
-            <div class="field">
-              <label>Pace / 100m</label>
-              <div class="input-row">
-                <input type="number" id="swim-min" min="0" max="10" step="1" value="2">
-                <span class="sep-colon">:</span>
-                <input type="number" id="swim-sec" min="0" max="59" step="1" value="15">
-                <span class="unit">min</span>
-              </div>
-            </div>
-            <div class="field">
-              <label>Distance</label>
-              <div class="input-row">
-                <input type="number" id="swim-dist" min="0" max="10" step="0.001" value="1.9">
-                <span class="unit">km</span>
-              </div>
-            </div>
+          <div class="field">
+            <label for="swim-dist">Distance</label>
+            <div class="input-row"><input type="number" id="swim-dist" min="0" max="10" step="0.001" value="1.9" inputmode="decimal"><span class="unit">km</span></div>
           </div>
         </div>
-        <div class="leg-time" id="swim-time">00:42:45<span class="lt-min">42.8 min</span></div>
       </div>
 
-      <!-- T1 -->
       <div class="leg transition">
-        <div class="leg-num">02</div>
-        <div class="leg-body">
-          <div class="leg-head">
-            <div class="leg-name">Transition · T1</div>
-            <div class="leg-sub">swim → bike</div>
-          </div>
-          <div class="fields">
-            <div class="field">
-              <label>Duration</label>
-              <div class="input-row">
-                <input type="number" id="t1" min="0" max="30" step="0.5" value="5">
-                <span class="unit">min</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="leg-time" id="t1-time">00:05:00</div>
+        <div class="leg-head"><span class="leg-num">02</span><h2 class="leg-name">T1</h2><span class="leg-sub">swim → bike</span></div>
+        <div class="input-row"><input type="number" id="t1" min="0" max="30" step="0.5" value="5" inputmode="decimal" aria-label="T1 duration"><span class="unit">min</span></div>
+        <div class="leg-time" id="t1-time"></div>
       </div>
 
-      <!-- BIKE -->
       <div class="leg">
-        <div class="leg-num">03</div>
-        <div class="leg-body">
-          <div class="leg-head">
-            <div class="leg-name">Bike</div>
-            <div class="leg-sub">cycling</div>
+        <div class="leg-head"><span class="leg-num">03</span><h2 class="leg-name">Bike</h2><span class="leg-sub">cycling</span><div class="leg-time" id="bike-time"></div></div>
+        <div class="fields">
+          <div class="field">
+            <label for="bike-speed">Average speed</label>
+            <div class="input-row"><input type="number" id="bike-speed" min="10" max="60" step="0.1" value="37" inputmode="decimal"><span class="unit">km/h</span></div>
           </div>
-          <div class="fields">
-            <div class="field">
-              <label>Average speed</label>
-              <div class="input-row">
-                <input type="number" id="bike-speed" min="10" max="60" step="0.1" value="37">
-                <span class="unit">km/h</span>
-              </div>
-            </div>
-            <div class="field">
-              <label>Distance</label>
-              <div class="input-row">
-                <input type="number" id="bike-dist" min="0" max="300" step="0.1" value="90">
-                <span class="unit">km</span>
-              </div>
-            </div>
+          <div class="field">
+            <label for="bike-dist">Distance</label>
+            <div class="input-row"><input type="number" id="bike-dist" min="0" max="300" step="0.1" value="90" inputmode="decimal"><span class="unit">km</span></div>
           </div>
         </div>
-        <div class="leg-time" id="bike-time">02:25:57<span class="lt-min">145.9 min</span></div>
       </div>
 
-      <!-- T2 -->
       <div class="leg transition">
-        <div class="leg-num">04</div>
-        <div class="leg-body">
-          <div class="leg-head">
-            <div class="leg-name">Transition · T2</div>
-            <div class="leg-sub">bike → run</div>
-          </div>
-          <div class="fields">
-            <div class="field">
-              <label>Duration</label>
-              <div class="input-row">
-                <input type="number" id="t2" min="0" max="30" step="0.5" value="3">
-                <span class="unit">min</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="leg-time" id="t2-time">00:03:00</div>
+        <div class="leg-head"><span class="leg-num">04</span><h2 class="leg-name">T2</h2><span class="leg-sub">bike → run</span></div>
+        <div class="input-row"><input type="number" id="t2" min="0" max="30" step="0.5" value="3" inputmode="decimal" aria-label="T2 duration"><span class="unit">min</span></div>
+        <div class="leg-time" id="t2-time"></div>
       </div>
 
-      <!-- RUN -->
       <div class="leg">
-        <div class="leg-num">05</div>
-        <div class="leg-body">
-          <div class="leg-head">
-            <div class="leg-name">Run</div>
-            <div class="leg-sub">off the bike</div>
+        <div class="leg-head"><span class="leg-num">05</span><h2 class="leg-name">Run</h2><span class="leg-sub">off the bike</span><div class="leg-time" id="run-time"></div></div>
+        <div class="fields">
+          <div class="field">
+            <label for="run-min">Pace / km</label>
+            <div class="input-row">
+              <input class="mm" type="number" id="run-min" min="0" max="15" step="1" value="5" inputmode="numeric">
+              <span class="sep-colon">:</span>
+              <input class="ss" type="number" id="run-sec" min="0" max="59" step="1" value="00" inputmode="numeric" aria-label="Seconds">
+              <span class="unit">min</span>
+            </div>
           </div>
-          <div class="fields">
-            <div class="field">
-              <label>Pace / km</label>
-              <div class="input-row">
-                <input type="number" id="run-min" min="0" max="15" step="1" value="5">
-                <span class="sep-colon">:</span>
-                <input type="number" id="run-sec" min="0" max="59" step="1" value="0">
-                <span class="unit">min</span>
-              </div>
-            </div>
-            <div class="field">
-              <label>Distance</label>
-              <div class="input-row">
-                <input type="number" id="run-dist" min="0" max="50" step="0.01" value="21.1">
-                <span class="unit">km</span>
-              </div>
-            </div>
+          <div class="field">
+            <label for="run-dist">Distance</label>
+            <div class="input-row"><input type="number" id="run-dist" min="0" max="50" step="0.01" value="21.1" inputmode="decimal"><span class="unit">km</span></div>
           </div>
         </div>
-        <div class="leg-time" id="run-time">01:45:30<span class="lt-min">105.5 min</span></div>
       </div>
-
     </section>
 
-    <!-- Save this goal (placed between legs and result — mobile shows it inline; desktop reflows via grid-areas) -->
     <div class="save-block">
       <button type="button" class="save-cta" id="save-cta">
-        <span class="cta-label">
-          <span>Save this goal</span>
-          <span class="cta-hint">keep your projection</span>
-        </span>
+        <span><b>Save this goal</b><small>Kept in this browser, one tap to reload it</small></span>
         <span class="arrow">→</span>
       </button>
       <div class="save-form" id="save-form">
-        <input type="text" id="save-name" placeholder="Name this goal…" maxlength="40">
-        <button type="button" id="save-commit">Save</button>
+        <input type="text" id="save-name" placeholder="Name this goal (e.g. the race)" maxlength="40">
+        <button type="button" class="wu-btn sm" id="save-commit">Save</button>
         <button type="button" class="cancel" id="save-cancel">Cancel</button>
       </div>
+      <p class="saved-note" id="saved-note"></p>
     </div>
 
-    <!-- Result -->
-    <aside class="result fade d4">
-      <div class="result-label">
-        <span>Projected finish</span>
-        <span class="race-tag" id="race-tag"></span>
-      </div>
-
-      <div class="time-xl" id="time-display">
-        04<span class="colon">:</span>58<span class="colon">:</span>08
-      </div>
-
-      <div class="divider"></div>
-
-      <div class="stats">
-        <div class="stat">
-          <div class="s-label">Total distance</div>
-          <div class="s-value" id="total-dist">113.0<span class="s-unit">km</span></div>
+    <div class="side">
+      <aside class="result">
+        <div class="result-label">
+          <span class="wu-label">Projected finish</span>
+          <span class="wu-fmt race-tag" id="race-tag"></span>
         </div>
-        <div class="stat">
-          <div class="s-label">Transition total</div>
-          <div class="s-value" id="transition-total">00:08<span class="s-unit">min</span></div>
+        <div class="time-xl" id="time-display"></div>
+        <div class="stats">
+          <div class="stat"><div class="s-label">Total distance</div><div class="s-value" id="total-dist"></div></div>
+          <div class="stat"><div class="s-label">Transitions</div><div class="s-value" id="transition-total"></div></div>
+          <div class="stat"><div class="s-label">Bike share</div><div class="s-value" id="bike-share"></div></div>
+          <div class="stat"><div class="s-label">Total minutes</div><div class="s-value" id="total-min"></div></div>
         </div>
-        <div class="stat">
-          <div class="s-label">Bike share</div>
-          <div class="s-value" id="bike-share">49<span class="s-unit">%</span></div>
+        <div>
+          <div class="wu-label">Breakdown</div>
+          <div class="bar-track" id="bar-track"></div>
+          <div class="legend" id="legend"></div>
         </div>
-        <div class="stat">
-          <div class="s-label">Total minutes</div>
-          <div class="s-value" id="total-min">298<span class="s-unit">min</span></div>
-        </div>
-      </div>
-
-      <div class="divider"></div>
-
-      <div>
-        <div class="breakdown-title">Breakdown</div>
-        <div class="bar-track" id="bar-track"></div>
-        <div class="legend" id="legend"></div>
-      </div>
-    </aside>
+      </aside>
+      <div id="wattsup-cta"></div>
+    </div>
 
   </main>
 
-  <footer class="foot">
-    <span>Triathlon Time Goal</span>
-    <button type="button" id="reset-btn" class="reset-btn" title="Clear all saved courses">Clear saved courses</button>
+  <footer class="wu-foot">
+    <span>Triathlon Time Goal · <a href="chainring/">Chainring Goal</a> &nbsp; <button type="button" id="reset-btn" class="reset-btn">Clear saved goals</button></span>
+    <a class="wu-made" id="made" href="https://wattsup.club/en/">Made by <span class="wu-logo" aria-label="WattsUp"></span></a>
   </footer>
 
 </div>
 
+<script src="wattsup/cta.js"></script>
 <script>
-  // ─── Built-in presets (empty — users create their own) ────
   const builtins = [];
-
   const STORAGE_KEY = 'tri_custom_courses_v1';
   const $ = (id) => document.getElementById(id);
   const pad = (n) => String(Math.floor(n)).padStart(2, '0');
 
-  // ─── Persistence ─────────────────────────────────────
+  // ─── Persistence ───
   function loadCustom() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch (e) { return []; }
+    try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; }
+    catch (e) { return []; }
   }
   function saveCustom(list) {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
     catch (e) { console.warn('Save failed', e); }
   }
 
-  // ─── Format helpers ──────────────────────────────────
+  // ─── Formats ───
   function fmtHMS(minutes) {
     const s = Math.round(minutes * 60);
     return `${pad(s/3600)}:${pad((s%3600)/60)}:${pad(s%60)}`;
+  }
+  // 1:45:30, 42:45, 5:00 — la forme courte des temps dans WattsUp
+  function fmtShort(minutes) {
+    const s = Math.round(minutes * 60), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return h ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`;
   }
   function fmtMMSS(minutes) {
     const s = Math.round(minutes * 60);
     return `${pad(s/60)}:${pad(s%60)}`;
   }
+  const minLabel = (m) => `${m.toFixed(1)} min`;
 
-  // ─── Read inputs ─────────────────────────────────────
+  // ─── Inputs ───
   function readInputs() {
     return {
-      swim: {
-        min: +$('swim-min').value||0,
-        sec: +$('swim-sec').value||0,
-        dist: +$('swim-dist').value||0
-      },
+      swim: { min: +$('swim-min').value||0, sec: +$('swim-sec').value||0, dist: +$('swim-dist').value||0 },
       t1: +$('t1').value||0,
-      bike: {
-        speed: +$('bike-speed').value||1,
-        dist: +$('bike-dist').value||0
-      },
+      bike: { speed: +$('bike-speed').value||1, dist: +$('bike-dist').value||0 },
       t2: +$('t2').value||0,
-      run: {
-        min: +$('run-min').value||0,
-        sec: +$('run-sec').value||0,
-        dist: +$('run-dist').value||0
-      }
+      run: { min: +$('run-min').value||0, sec: +$('run-sec').value||0, dist: +$('run-dist').value||0 }
     };
   }
-
   function writeInputs(p) {
-    $('swim-min').value = p.swim.min;
-    $('swim-sec').value = p.swim.sec;
-    $('swim-dist').value = p.swim.dist;
+    $('swim-min').value = p.swim.min; $('swim-sec').value = p.swim.sec; $('swim-dist').value = p.swim.dist;
     $('t1').value = p.t1;
-    $('bike-speed').value = p.bike.speed;
-    $('bike-dist').value = p.bike.dist;
+    $('bike-speed').value = p.bike.speed; $('bike-dist').value = p.bike.dist;
     $('t2').value = p.t2;
-    $('run-min').value = p.run.min;
-    $('run-sec').value = p.run.sec;
-    $('run-dist').value = p.run.dist;
+    $('run-min').value = p.run.min; $('run-sec').value = p.run.sec; $('run-dist').value = p.run.dist;
+    document.querySelectorAll('input.ss').forEach(i => { if (i.value.length < 2) i.value = String(+i.value).padStart(2, '0'); });
   }
 
-  // ─── Compute ─────────────────────────────────────────
+  // ─── Calcul ───
+  const SEG_COLORS = { s1:'#8E8E8E', s2:'#3A3A3A', s3:'#F2F2F2', s4:'#3A3A3A', s5:'#5C5C5C' };
+  let last = null;
+
   function compute() {
     const v = readInputs();
     const swimMin = (v.swim.min + v.swim.sec/60) * v.swim.dist * 10;
     const bikeMin = (v.bike.dist / v.bike.speed) * 60;
     const runMin  = (v.run.min + v.run.sec/60) * v.run.dist;
     const total = swimMin + v.t1 + bikeMin + v.t2 + runMin;
+    last = { v, swimMin, bikeMin, runMin, total };
 
-    $('swim-time').innerHTML = `${fmtHMS(swimMin)}<span class="lt-min">${swimMin.toFixed(1)} min</span>`;
+    $('swim-time').innerHTML = `${fmtHMS(swimMin)}<span class="lt-min">${minLabel(swimMin)}</span>`;
     $('t1-time').textContent = fmtHMS(v.t1);
-    $('bike-time').innerHTML = `${fmtHMS(bikeMin)}<span class="lt-min">${bikeMin.toFixed(1)} min</span>`;
+    $('bike-time').innerHTML = `${fmtHMS(bikeMin)}<span class="lt-min">${minLabel(bikeMin)}</span>`;
     $('t2-time').textContent = fmtHMS(v.t2);
-    $('run-time').innerHTML  = `${fmtHMS(runMin)}<span class="lt-min">${runMin.toFixed(1)} min</span>`;
+    $('run-time').innerHTML  = `${fmtHMS(runMin)}<span class="lt-min">${minLabel(runMin)}</span>`;
 
     const totalSec = Math.round(total * 60);
-    const H = Math.floor(totalSec / 3600);
-    const M = Math.floor((totalSec % 3600) / 60);
-    const S = totalSec % 60;
-    $('time-display').innerHTML =
-      `${pad(H)}<span class="colon">:</span>${pad(M)}<span class="colon">:</span>${pad(S)}`;
+    const H = Math.floor(totalSec / 3600), M = Math.floor((totalSec % 3600) / 60), S = totalSec % 60;
+    $('time-display').innerHTML = `${pad(H)}<span class="colon">:</span>${pad(M)}<span class="colon">:</span>${pad(S)}`;
 
     const totalDist = v.swim.dist + v.bike.dist + v.run.dist;
     $('total-dist').innerHTML = `${totalDist.toFixed(1)}<span class="s-unit">km</span>`;
     $('transition-total').innerHTML = `${fmtMMSS(v.t1 + v.t2)}<span class="s-unit">min</span>`;
-    $('bike-share').innerHTML = `${(bikeMin/total*100).toFixed(0)}<span class="s-unit">%</span>`;
+    $('bike-share').innerHTML = `${total ? (bikeMin/total*100).toFixed(0) : 0}<span class="s-unit">%</span>`;
     $('total-min').innerHTML = `${Math.round(total)}<span class="s-unit">min</span>`;
 
     const segs = [
@@ -967,91 +362,68 @@
       { cls:'s4', label:'T2',   min: v.t2 },
       { cls:'s5', label:'Run',  min: runMin }
     ];
-
+    const pct = (m) => total ? m / total * 100 : 0;
     $('bar-track').innerHTML = segs.map(s =>
-      `<div class="bar-seg ${s.cls}" style="width:${(s.min/total*100).toFixed(2)}%"></div>`
-    ).join('');
+      `<div class="bar-seg" style="width:${pct(s.min).toFixed(2)}%;background:${SEG_COLORS[s.cls]}"></div>`).join('');
+    $('legend').innerHTML = segs.map(s => `
+      <div class="leg-row">
+        <span class="sw" style="background:${SEG_COLORS[s.cls]}"></span>
+        <span>${s.label}</span>
+        <span class="r-pct">${pct(s.min).toFixed(1)}%</span>
+        <span class="r-time">${fmtHMS(s.min)}</span>
+      </div>`).join('');
 
-    $('legend').innerHTML = segs.map(s => {
-      const color = { s1:'#0E0E0C', s2:'#6B6B66', s3:'#2A2A26', s4:'#6B6B66', s5:'#444440' }[s.cls];
-      return `
-        <div class="leg-row">
-          <span class="dot" style="background:${color}"></span>
-          <span class="r-label">${s.label}</span>
-          <span class="r-pct">${(s.min/total*100).toFixed(1)}%</span>
-          <span class="r-time">${fmtHMS(s.min)}</span>
-        </div>`;
-    }).join('');
+    updateCTA();
   }
 
-  // ─── Preset comparison (for "Custom" state detection) ─
+  // ─── Objectifs enregistrés ───
   function presetMatchesInputs(p) {
     const v = readInputs();
     const eq = (a,b) => Math.abs(a-b) < 1e-6;
     return eq(p.swim.min, v.swim.min) && eq(p.swim.sec, v.swim.sec) && eq(p.swim.dist, v.swim.dist)
-      && eq(p.t1, v.t1)
-      && eq(p.bike.speed, v.bike.speed) && eq(p.bike.dist, v.bike.dist)
-      && eq(p.t2, v.t2)
-      && eq(p.run.min, v.run.min) && eq(p.run.sec, v.run.sec) && eq(p.run.dist, v.run.dist);
+      && eq(p.t1, v.t1) && eq(p.bike.speed, v.bike.speed) && eq(p.bike.dist, v.bike.dist)
+      && eq(p.t2, v.t2) && eq(p.run.min, v.run.min) && eq(p.run.sec, v.run.sec) && eq(p.run.dist, v.run.dist);
   }
 
-  // ─── Tabs rendering ──────────────────────────────────
   let activeId = null;
+  const activeGoal = () => [...builtins, ...loadCustom()].find(p => p.id === activeId && presetMatchesInputs(p)) || null;
 
   function renderTabs() {
-    const custom = loadCustom();
-    const all = [...builtins, ...custom];
+    const all = [...builtins, ...loadCustom()];
     const el = $('tabs');
-
-    // Hide the whole tabs row when nothing is saved
-    if (all.length === 0) {
-      el.innerHTML = '';
-      el.style.display = 'none';
-      updateResetVisibility();
-      return;
-    }
+    if (all.length === 0) { el.innerHTML = ''; el.style.display = 'none'; updateResetVisibility(); return; }
     el.style.display = '';
-
-    el.innerHTML = all.map(p => {
+    el.innerHTML = `<span class="wu-label">Saved</span>` + all.map(p => {
       const isCustom = !builtins.find(b => b.id === p.id);
       const isActive = p.id === activeId && presetMatchesInputs(p);
-      return `
-        <button class="tab ${isCustom ? 'custom' : ''} ${isActive ? 'active' : ''}" data-id="${p.id}">
+      return `<div role="button" tabindex="0" class="tab ${isActive ? 'active' : ''}" data-id="${p.id}">
           <span>${escapeHtml(p.name)}</span>
-          <span class="tab-sub">${escapeHtml(p.subtitle || '')}</span>
-          ${isCustom ? `<button class="del" data-del="${p.id}" title="Remove">×</button>` : ''}
-        </button>
-      `;
+          ${isCustom ? `<button type="button" class="del" data-del="${p.id}" aria-label="Remove ${escapeHtml(p.name)}">×</button>` : ''}
+        </div>`;
     }).join('');
 
-    // Wire tab selection
     el.querySelectorAll('.tab').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        if (e.target.classList.contains('del')) return;
-        const id = btn.dataset.id;
-        const p = all.find(x => x.id === id);
+      const pick = (e) => {
+        if (e.target.closest('.del')) return;
+        const p = all.find(x => x.id === btn.dataset.id);
         if (!p) return;
-        activeId = id;
+        activeId = p.id;
         writeInputs(p);
-        $('race-tag').textContent = p.name;
-        compute();
-        renderTabs();
-        renderFormats();
-      });
+        syncTag();
+        compute(); renderTabs(); renderFormats();
+      };
+      btn.addEventListener('click', pick);
+      btn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(e); } });
     });
-
-    // Wire delete buttons
     el.querySelectorAll('[data-del]').forEach(b => {
       b.addEventListener('click', (e) => {
         e.stopPropagation();
         const id = b.dataset.del;
-        const list = loadCustom().filter(x => x.id !== id);
-        saveCustom(list);
+        saveCustom(loadCustom().filter(x => x.id !== id));
         if (activeId === id) activeId = null;
-        renderTabs();
+        syncTag(); renderTabs(); updateCTA();
       });
     });
-
     updateResetVisibility();
   }
 
@@ -1059,142 +431,115 @@
     return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
-  // ─── Shared save-current-as-course ───────────────────
   function saveAsCourse(name) {
     name = (name || '').trim();
     if (!name) return null;
     const v = readInputs();
     const id = 'c_' + Date.now().toString(36);
-    const entry = {
-      id, name, subtitle: 'saved',
-      swim: { min: v.swim.min, sec: v.swim.sec, dist: v.swim.dist },
-      t1: v.t1,
-      bike: { speed: v.bike.speed, dist: v.bike.dist },
-      t2: v.t2,
-      run: { min: v.run.min, sec: v.run.sec, dist: v.run.dist }
-    };
-    const list = loadCustom();
-    list.push(entry);
-    saveCustom(list);
+    const entry = { id, name, subtitle: 'saved', swim: { ...v.swim }, t1: v.t1, bike: { ...v.bike }, t2: v.t2, run: { ...v.run } };
+    const list = loadCustom(); list.push(entry); saveCustom(list);
     activeId = id;
-    $('race-tag').textContent = name;
-    renderTabs();
+    syncTag(); renderTabs(); updateCTA();
     return entry;
   }
 
-  // ─── Triathlon formats (distances only) ──────────────
+  // ─── Formats de triathlon (distances seules) ───
   const formats = [
-    { id:'xs',      name:'XS',      sub:'Super Sprint', swim:0.4,  bike:10,  run:2.5 },
-    { id:'s',       name:'S',       sub:'Sprint',       swim:0.75, bike:20,  run:5 },
-    { id:'m',       name:'M',       sub:'Olympic',      swim:1.5,  bike:40,  run:10 },
-    { id:'half',    name:'Half',    sub:'Ironman 70.3', swim:1.9,  bike:90,  run:21.1 },
-    { id:'ironman', name:'Ironman', sub:'Full 140.6',   swim:3.8,  bike:180, run:42.2 }
+    { id:'xs',   name:'XS',   sub:'Super Sprint',  swim:0.4,  bike:10,  run:2.5 },
+    { id:'s',    name:'S',    sub:'Sprint',        swim:0.75, bike:20,  run:5 },
+    { id:'m',    name:'M',    sub:'Olympic',       swim:1.5,  bike:40,  run:10 },
+    { id:'half', name:'Half', sub:'Half distance', swim:1.9,  bike:90,  run:21.1 },
+    { id:'full', name:'Full', sub:'Full distance', swim:3.8,  bike:180, run:42.2 }
   ];
-
   function formatMatches(f) {
-    const v = readInputs();
-    const eq = (a,b) => Math.abs(a-b) < 1e-6;
+    const v = readInputs(), eq = (a,b) => Math.abs(a-b) < 1e-6;
     return eq(f.swim, v.swim.dist) && eq(f.bike, v.bike.dist) && eq(f.run, v.run.dist);
   }
+  const currentFormat = () => formats.find(formatMatches) || null;
 
   function renderFormats() {
     const el = $('formats');
-    el.innerHTML = `<div class="formats-label">Format · prefill distances</div>` +
-      formats.map(f => {
-        const active = formatMatches(f);
-        return `
-          <button type="button" class="format-btn ${active ? 'active' : ''}" data-fid="${f.id}">
-            <span>${f.name}</span>
-            <span class="format-dist">${f.swim} / ${f.bike} / ${f.run} km</span>
-          </button>
-        `;
-      }).join('') +
-      `<div class="formats-hint">All distances remain editable below — adjust for non-standard courses.</div>`;
+    el.innerHTML = `<div class="format-row">` + formats.map(f => `
+        <button type="button" class="format-btn ${formatMatches(f) ? 'active' : ''}" data-fid="${f.id}" aria-pressed="${formatMatches(f)}">
+          <b>${f.name}</b><span>${f.swim} · ${f.bike} · ${f.run} km</span>
+        </button>`).join('') +
+      `</div><div class="formats-hint">Pick a format to prefill distances. Every field stays editable for non-standard courses.</div>`;
     el.querySelectorAll('.format-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const f = formats.find(x => x.id === btn.dataset.fid);
         if (!f) return;
-        $('swim-dist').value = f.swim;
-        $('bike-dist').value = f.bike;
-        $('run-dist').value  = f.run;
-        // Re-sync everything
-        compute();
-        // Check if any saved tab matches now
-        const all = [...builtins, ...loadCustom()];
-        const match = all.find(p => presetMatchesInputs(p));
-        if (match) { activeId = match.id; $('race-tag').textContent = match.name; }
-        else { activeId = null; $('race-tag').textContent = ''; }
-        renderFormats();
-        renderTabs();
+        $('swim-dist').value = f.swim; $('bike-dist').value = f.bike; $('run-dist').value = f.run;
+        afterEdit();
       });
     });
   }
 
-  // ─── Save CTA (end-of-flow) ──────────────────────────
-  const openSaveForm = () => {
-    $('save-cta').classList.add('hidden');
-    $('save-form').classList.add('open');
-    setTimeout(() => $('save-name').focus(), 30);
-  };
-  const closeSaveForm = () => {
-    $('save-cta').classList.remove('hidden');
-    $('save-form').classList.remove('open');
-    $('save-name').value = '';
-  };
+  // nom de l'objectif actif, sinon le format
+  function syncTag() {
+    const g = activeGoal(), f = currentFormat();
+    $('race-tag').textContent = g ? g.name : f ? f.name : '';
+  }
+
+  // ─── Encart WattsUp : suit le format, le temps visé et l'objectif enregistré ───
+  function updateCTA() {
+    if (!last || !window.WattsUpCTA) return;
+    const f = currentFormat(), g = activeGoal();
+    const what = f ? (f.id === 'xs' || f.id === 's' ? f.sub : f.id === 'm' ? 'Olympic' : f.name) : 'triathlon';
+    const title = g ? g.name : `Your next ${what}`;
+    const body = g
+      ? `Add ${g.name} to your races in WattsUp, see which friends and club mates will be on the start line, then log your swim, bike and run splits after the finish. Your record for the distance stays on your profile.`
+      : `Find it in the WattsUp race calendar, see which friends and club mates will be on the start line, then log your swim, bike and run splits after the finish. Your record for the distance stays on your profile.`;
+    WattsUpCTA.update({
+      tag: `Goal ${fmtShort(last.total)}`,
+      title,
+      body,
+      campaign: f ? f.id : 'custom',
+    });
+  }
+
+  // ─── Enregistrer ───
+  const openSaveForm = () => { $('save-cta').classList.add('hidden'); $('save-form').classList.add('open'); $('saved-note').classList.remove('on'); setTimeout(() => $('save-name').focus(), 30); };
+  const closeSaveForm = () => { $('save-cta').classList.remove('hidden'); $('save-form').classList.remove('open'); $('save-name').value = ''; };
   const commitSave = () => {
     const name = $('save-name').value.trim();
     if (!name) { $('save-name').focus(); return; }
     saveAsCourse(name);
     closeSaveForm();
+    $('saved-note').textContent = `“${name}” saved in this browser.`;
+    $('saved-note').classList.add('on');
   };
   $('save-cta').addEventListener('click', openSaveForm);
   $('save-cancel').addEventListener('click', closeSaveForm);
   $('save-commit').addEventListener('click', commitSave);
-  $('save-name').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') commitSave();
-    if (e.key === 'Escape') closeSaveForm();
-  });
+  $('save-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') commitSave(); if (e.key === 'Escape') closeSaveForm(); });
 
-  // ─── Reset button ────────────────────────────────────
-  function updateResetVisibility() {
-    const hasSaved = loadCustom().length > 0;
-    $('reset-btn').classList.toggle('visible', hasSaved);
-  }
+  function updateResetVisibility() { $('reset-btn').classList.toggle('visible', loadCustom().length > 0); }
   $('reset-btn').addEventListener('click', () => {
-    if (!confirm('Clear all saved courses? This cannot be undone.')) return;
+    if (!confirm('Clear all saved goals? This cannot be undone.')) return;
     localStorage.removeItem(STORAGE_KEY);
     activeId = null;
-    $('race-tag').textContent = '';
-    renderTabs();
-    updateResetVisibility();
+    syncTag(); renderTabs(); updateResetVisibility(); updateCTA();
   });
 
-  // ─── Inputs → recompute + reset active tag if edited ─
+  // ─── Saisie → recalcul ───
+  function afterEdit() {
+    const match = [...builtins, ...loadCustom()].find(p => presetMatchesInputs(p));
+    activeId = match ? match.id : null;
+    compute(); syncTag(); renderTabs(); renderFormats(); updateCTA();
+  }
   ['swim-min','swim-sec','swim-dist','t1','bike-speed','bike-dist','t2','run-min','run-sec','run-dist']
-    .forEach(id => $(id).addEventListener('input', () => {
-      compute();
-      // check if any preset still matches
-      const all = [...builtins, ...loadCustom()];
-      const match = all.find(p => presetMatchesInputs(p));
-      if (match) {
-        activeId = match.id;
-        $('race-tag').textContent = match.name;
-      } else {
-        activeId = null;
-        $('race-tag').textContent = '';
-      }
-      renderTabs();
-      renderFormats();
-    }));
+    .forEach(id => $(id).addEventListener('input', afterEdit));
+  // secondes toujours sur deux chiffres (5:00, pas 5:0)
+  document.querySelectorAll('input.ss').forEach(i => {
+    const padSec = () => { if (i.value !== '' && i.value.length < 2) i.value = String(+i.value).padStart(2, '0'); };
+    i.addEventListener('blur', padSec); padSec();
+  });
 
-  // ─── Init ────────────────────────────────────────────
-  const now = new Date();
-  $('date-tag').textContent = now.toISOString().slice(0, 10);
-
-  renderTabs();
-  renderFormats();
-  compute();
+  // ─── Init ───
+  WattsUpCTA.mount($('wattsup-cta'), { lang: 'en', tool: 'triathlon-time-goal' });
+  const home = WattsUpCTA.links('en', 'triathlon-time-goal').home;
+  $('brand').href = home; $('made').href = home;
+  renderTabs(); renderFormats(); compute(); syncTag();
 </script>
-
 </body>
 </html>
