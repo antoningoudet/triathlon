@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon app calories, à refaire avec Claude</title>
+<meta name="description" content="Le prompt à copier dans Claude pour créer ta propre app de suivi des calories.">
+<meta property="og:title" content="Mon app calories, à refaire avec Claude">
+<meta property="og:description" content="Copie le prompt, ajoute tes infos, Claude crée ton app.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1113);--well:light-dark(#f2f4f1,#1a1d1f);--ink:light-dark(#111418,#eef0ee);--gray:light-dark(#5b6168,#a3a9ae);--acc:light-dark(#1e7b34,#4cc46a);--on:light-dark(#fff,#0f1113)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,sans-serif}
+main{max-width:680px;margin:0 auto;padding:40px 20px 64px}
+h1{font-size:36px;line-height:1.08;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:21px;margin:36px 0 10px}
+p{margin:0 0 12px}.muted{color:var(--gray);font-size:15px}
+ol{padding-left:22px;margin:0}li{margin:6px 0}
+button{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--acc);color:var(--on);font:600 17px system-ui,sans-serif;cursor:pointer;margin:20px 0 14px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--well);border-radius:14px;padding:18px;margin:0;font:15px/1.55 system-ui,-apple-system,sans-serif}
+</style>
+</head>
+<body>
+<main>
+<h1>Mon app calories, à refaire avec Claude</h1>
+<p>Copie ce prompt, remplace les crochets par tes infos, et Claude crée ta propre app.</p>
+<ol>
+<li>Touche « Copier le prompt ».</li>
+<li>Colle-le dans une nouvelle conversation sur Claude.</li>
+<li>Remplis les crochets et envoie.</li>
+</ol>
+<button id="copy" type="button" aria-live="polite">Copier le prompt</button>
+<pre id="prompt">Crée-moi un artefact privé « Calories du jour » : une app de suivi des calories en français, pensée pour le téléphone.
+
+MES DONNÉES
+- Sexe : [F/H], âge : [..] ans, taille : [..] cm
+- Poids actuel : [..] kg
+- Objectif : [..] kg pour le [date]
+- Activité hors sport : [assis / un peu actif / très actif]
+- Sport : [type, heures par semaine]
+S'il manque une info, demande-la-moi avant de commencer.
+
+RÉGLAGES DE DÉPART (à calculer, me montrer, et laisser modifiables dans l'app)
+- Dépense hors sport = Mifflin-St Jeor × 1,2 (assis), 1,35 (un peu actif) ou 1,5 (très actif)
+- Déficit par jour = kg à perdre × 7 700 / nombre de jours restants
+- Base kcal = dépense hors sport − déficit
+- Protéines minimum = 1,7 g par kg de poids
+- Glucides minimum = 1,6 g par kg de poids + 12 g par 100 kcal de sport
+Si le rythme dépasse 0,7 % de mon poids par semaine, ou si la base passe sous mon métabolisme de base, dis-le-moi et propose une date plus réaliste.
+
+L'ÉCRAN, DE HAUT EN BAS
+1. Titre du jour (Aujourd'hui, Hier, date) avec boutons ‹ › pour changer de jour.
+2. Anneau des kcal restantes, rouge avec « kcal en trop » si je dépasse. À côté : kcal mangées, objectif du jour (« X de base + Y de sport »), barres glucides et protéines vers leur minimum (orange, puis vertes une fois atteint, avec « Encore X g à prendre »), et total des lipides.
+3. Séances du jour : plusieurs possibles (nom + kcal), supprimables. Leurs kcal s'ajoutent à l'objectif du jour.
+4. Ajouter un repas : description libre et/ou 1 à 4 photos, puis bouton « Estimer avec Claude ». Résultat : nom, kcal, protéines, glucides, lipides, détail par élément, niveau de confiance, hypothèses. Nom, kcal et macros modifiables avant « Ajouter au journal ». Case « Enregistrer dans mes plats ».
+5. Mes plats : ajout en 1 tap, les plus utilisés en premier, supprimables. Dessous, un ajout rapide : nom, kcal, g de glucides (si je ne mets que les glucides, compte 4 kcal/g).
+6. Journal du jour : photo, nom, heure, protéines, glucides, kcal, bouton supprimer.
+7. 7 derniers jours en barres : vert sous l'objectif de ce jour-là (sport compris), rouge au-dessus. Grammes de glucides sous chaque barre, vert si minimum atteint, orange sinon. Moyenne des jours renseignés.
+8. Poids : poids actuel, reste à perdre, rythme requis en kg/semaine, une pesée par jour. La courbe couvre seulement la période où j'ai des données (au moins 7 jours), avec la trajectoire prévue en pointillés.
+9. Réglages : base kcal, glucides minimum hors sport, glucides par 100 kcal de sport, protéines minimum.
+
+TECHNIQUE
+- Page HTML hébergée comme artefact, avec les capacités db, user, assets et sample (images activées).
+- Données dans mon espace privé de la base (data/users/&lt;mon id&gt;/), jamais seulement dans le navigateur.
+- Photos réduites à 1024 px en JPEG et stockées en assets, pas en base64.
+- Garde la date et l'heure de chaque repas pour de futures analyses.
+- Si l'estimation par Claude n'est pas disponible, le reste de l'app doit marcher.
+
+STYLE
+Sobre : fond blanc, texte presque noir, vert foncé en accent, orange pour « pas encore atteint », rouge pour « dépassé ». Police Inter Tight, gros chiffres, boutons d'au moins 44 px, une seule colonne, mode sombre automatique.
+
+Quand c'est prêt, vérifie que l'enregistrement fonctionne, puis épingle l'artefact dans ma barre latérale.</pre>
+<h2>Bon à savoir</h2>
+<p class="muted">Le bouton « Estimer avec Claude » dépend d'une bêta qui n'est pas ouverte à tous les comptes. Sinon, envoie ta photo dans le chat et demande à Claude de l'ajouter au journal.</p>
+<p class="muted">Les calories sont des estimations. En cas de grossesse, de problème de santé ou de rapport compliqué à la nourriture, parles-en à un médecin ou à un diététicien avant de compter.</p>
+</main>
+<script>
+const b=document.getElementById("copy"),p=document.getElementById("prompt");
+b.addEventListener("click",async()=>{
+  let ok=false;
+  try{await navigator.clipboard.writeText(p.textContent);ok=true}catch{
+    const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);
+    try{ok=document.execCommand("copy")}catch{}
+  }
+  b.textContent=ok?"Prompt copié ✓":"Texte sélectionné : touche Copier";
+  setTimeout(()=>b.textContent="Copier le prompt",3000);
+});
+</script>
+</body>
+</html>
