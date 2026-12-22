@@ -3,35 +3,68 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mon app calories, à refaire avec Claude</title>
-<meta name="description" content="Le prompt à copier dans Claude pour créer ta propre app de suivi des calories.">
-<meta property="og:title" content="Mon app calories, à refaire avec Claude">
-<meta property="og:description" content="Copie le prompt, ajoute tes infos, Claude crée ton app.">
+<title>App calories avec Claude</title>
+<meta name="description" content="Le prompt à copier dans Claude pour créer ta propre app de suivi des calories. Outil gratuit par WattsUp.">
+<meta property="og:title" content="App calories avec Claude">
+<meta property="og:description" content="Copie le prompt, ajoute tes infos, Claude crée ton app. Outil gratuit par WattsUp.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0F0F0F">
+<link rel="icon" type="image/png" href="https://wattsup.club/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="../wattsup/archivo-condensed-800.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../wattsup/wattsup.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1113);--well:light-dark(#f2f4f1,#1a1d1f);--ink:light-dark(#111418,#eef0ee);--gray:light-dark(#5b6168,#a3a9ae);--acc:light-dark(#1e7b34,#4cc46a);--on:light-dark(#fff,#0f1113)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,sans-serif}
-main{max-width:680px;margin:0 auto;padding:40px 20px 64px}
-h1{font-size:36px;line-height:1.08;margin:0 0 12px;letter-spacing:-.02em}
-h2{font-size:21px;margin:36px 0 10px}
-p{margin:0 0 12px}.muted{color:var(--gray);font-size:15px}
-ol{padding-left:22px;margin:0}li{margin:6px 0}
-button{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--acc);color:var(--on);font:600 17px system-ui,sans-serif;cursor:pointer;margin:20px 0 14px}
-button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--well);border-radius:14px;padding:18px;margin:0;font:15px/1.55 system-ui,-apple-system,sans-serif}
+.intro{padding:40px 0 36px;display:grid;grid-template-columns:1fr minmax(0,26em);gap:40px;align-items:end}
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px 32px;align-items:start}
+.side{display:grid;gap:16px;position:sticky;top:20px}
+.card{background:var(--bg-2);border-radius:var(--r-lg);padding:20px}
+.steps{list-style:none;display:grid;gap:14px}
+.steps li{display:flex;gap:14px;align-items:baseline}
+.steps span{font-family:var(--display);font-weight:800;font-size:15px;color:var(--muted)}
+.card .wu-btn{width:100%;margin-top:20px;min-height:48px}
+.wu-btn:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.card .wu-label{margin-bottom:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 var(--body);color:var(--soft)}
+.note p{font-size:13px;color:var(--muted)}.note p+p{margin-top:10px}
+@media (max-width:900px){.intro{grid-template-columns:1fr;padding:24px 0 28px;gap:18px}.main{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media (max-width:520px){.wu-top{flex-wrap:wrap}}
 </style>
 </head>
 <body>
-<main>
-<h1>Mon app calories, à refaire avec Claude</h1>
-<p>Copie ce prompt, remplace les crochets par tes infos, et Claude crée ta propre app.</p>
-<ol>
-<li>Touche « Copier le prompt ».</li>
-<li>Colle-le dans une nouvelle conversation sur Claude.</li>
-<li>Remplis les crochets et envoie.</li>
-</ol>
-<button id="copy" type="button" aria-live="polite">Copier le prompt</button>
-<pre id="prompt">Crée-moi un artefact privé « Calories du jour » : une app de suivi des calories en français, pensée pour le téléphone.
+<div class="page">
+  <header class="wu-top">
+    <a class="wu-brand" id="brand" href="https://wattsup.club/"><span class="wu-logo" aria-label="WattsUp"></span><small>Outils gratuits</small></a>
+    <nav class="wu-tools" aria-label="Outils">
+      <a href="../">Time goal</a>
+      <a href="../chainring/">Chainring</a>
+      <a href="./" class="on" aria-current="page">Calories</a>
+    </nav>
+  </header>
+  <section class="intro">
+    <h1 class="wu-h1">Ton app<br><em>calories</em></h1>
+    <p class="wu-lede">Copie ce prompt, remplace les crochets par tes infos, et Claude crée ta propre app de suivi, séances de sport comprises.</p>
+  </section>
+  <main class="main">
+    <div class="side">
+      <section class="card">
+        <ol class="steps">
+          <li><span>1</span>Copie le prompt.</li>
+          <li><span>2</span>Colle-le dans une nouvelle conversation sur Claude.</li>
+          <li><span>3</span>Remplis les crochets et envoie.</li>
+        </ol>
+        <button class="wu-btn" id="copy" type="button"><span id="copy-label" aria-live="polite">Copier le prompt</span></button>
+      </section>
+      <section class="card note">
+        <h2 class="wu-label">Bon à savoir</h2>
+        <p>Le bouton « Estimer avec Claude » dépend d'une bêta qui n'est pas ouverte à tous les comptes. Sinon, envoie ta photo dans le chat et demande à Claude de l'ajouter au journal.</p>
+        <p>Les calories sont des estimations. En cas de grossesse, de problème de santé ou de rapport compliqué à la nourriture, parles-en à un médecin ou à un diététicien avant de compter.</p>
+      </section>
+    </div>
+    <section class="card">
+      <h2 class="wu-label">Le prompt</h2>
+      <pre id="prompt">Crée-moi un artefact privé « Calories du jour » : une app de suivi des calories en français, pensée pour le téléphone.
 
 MES DONNÉES
 - Sexe : [F/H], âge : [..] ans, taille : [..] cm
@@ -71,21 +104,25 @@ STYLE
 Sobre : fond blanc, texte presque noir, vert foncé en accent, orange pour « pas encore atteint », rouge pour « dépassé ». Police Inter Tight, gros chiffres, boutons d'au moins 44 px, une seule colonne, mode sombre automatique.
 
 Quand c'est prêt, vérifie que l'enregistrement fonctionne, puis épingle l'artefact dans ma barre latérale.</pre>
-<h2>Bon à savoir</h2>
-<p class="muted">Le bouton « Estimer avec Claude » dépend d'une bêta qui n'est pas ouverte à tous les comptes. Sinon, envoie ta photo dans le chat et demande à Claude de l'ajouter au journal.</p>
-<p class="muted">Les calories sont des estimations. En cas de grossesse, de problème de santé ou de rapport compliqué à la nourriture, parles-en à un médecin ou à un diététicien avant de compter.</p>
-</main>
+    </section>
+  </main>
+  <footer class="wu-foot">
+    <a class="wu-made" id="made" href="https://wattsup.club/">Outils gratuits par <span class="wu-logo" aria-label="WattsUp"></span></a>
+  </footer>
+</div>
+<script src="../wattsup/cta.js"></script>
 <script>
-const b=document.getElementById("copy"),p=document.getElementById("prompt");
+const b=document.getElementById("copy"),p=document.getElementById("prompt"),l=document.getElementById("copy-label");
 b.addEventListener("click",async()=>{
   let ok=false;
   try{await navigator.clipboard.writeText(p.textContent);ok=true}catch{
     const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);
     try{ok=document.execCommand("copy")}catch{}
   }
-  b.textContent=ok?"Prompt copié ✓":"Texte sélectionné : touche Copier";
-  setTimeout(()=>b.textContent="Copier le prompt",3000);
+  l.textContent=ok?"Prompt copié ✓":"Texte sélectionné : touche Copier";
+  setTimeout(()=>l.textContent="Copier le prompt",3000);
 });
+{ const home=WattsUpCTA.links("fr","calories").home; document.getElementById("brand").href=home; document.getElementById("made").href=home; }
 </script>
 </body>
 </html>
